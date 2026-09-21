@@ -1,7 +1,7 @@
 // ViewAllFressPop.tsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -386,7 +386,7 @@ const ProductCard = ({
 };
 
 const ViewAllFressPop = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -814,7 +814,7 @@ const ViewAllFressPop = () => {
         Alert.alert("Error", "Product id missing");
         return;
       }
-      navigation.navigate("ViewProduct", { productId, product });
+      router.push({ pathname: '/ViewProduct', params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert(
@@ -835,7 +835,7 @@ const ViewAllFressPop = () => {
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
           style={styles.backButtonContainer}
         >
           <Image

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
@@ -37,7 +37,7 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const API_BASE = "https://vi-farm-backend.onrender.com";
 
 const ProfileScreen = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const router = useRouter();
   const {
     user,
@@ -440,15 +440,15 @@ const ProfileScreen = () => {
   };
 
   const handleWishlistPress = () => {
-    navigation.navigate("wishlist");
+    router.push({ pathname: '/wishlist' });
   };
 
   const handleOrdersPress = () => {
-    navigation.navigate("MyOrder");
+    router.push({ pathname: '/MyOrder' });
   };
 
   const handleSupportPress = () => {
-    navigation.navigate("CustomerSupport");
+    router.push({ pathname: '/CustomerSupport' });
   };
 
   const handlePrivacyPress = () => {
@@ -456,11 +456,11 @@ const ProfileScreen = () => {
   };
 
   const handleAboutPress = () => {
-    navigation.navigate("AboutUs");
+    router.push({ pathname: '/AboutUs' });
   };
 
   const handleRatePress = () => {
-    navigation.navigate("RateUs");
+    router.push({ pathname: '/RateUs' });
   };
 
   const handleLogout = () => {

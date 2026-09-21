@@ -1,7 +1,7 @@
 // ViewOrderDetails.jsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
@@ -205,8 +205,8 @@ const normalizeOrder = (raw = {}) => {
 };
 
 const ViewOrderDetails = () => {
-  const route = useRoute();
-  const navigation = useNavigation();
+  const params = useLocalSearchParams();
+  const router = useRouter();
 
   const paramOrder = route.params?.order ?? null;
   const paramOrderId = route.params?.orderId ?? route.params?.id ?? null;
@@ -304,7 +304,7 @@ const ViewOrderDetails = () => {
     if (paramOrder && !order) setOrder(normalizeOrder(paramOrder));
   }, [paramOrderId, paramOrder]);
 
-  const goBack = () => navigation.goBack();
+  const goBack = () => router.back();
 
   const openReviewModal = (productId) => {
     setSelectedProductId(productId);
@@ -779,10 +779,10 @@ const ViewOrderDetails = () => {
                     style={styles.itemRow}
                     activeOpacity={0.7}
                     onPress={() =>
-                      navigation.navigate("ViewOrderProduct", {
+                      router.push({ pathname: '/ViewOrderProduct', params: {
                         productId: it.productId,
                         orderId: order?.id,
-                      })
+                      } })
                     }
                   >
                     <Image

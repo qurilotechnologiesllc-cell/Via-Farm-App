@@ -1,7 +1,7 @@
 // screens/.../SmartPicks.js  (replace your current file with this)
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -57,7 +57,7 @@ const ITEM_FULL = ITEM_CARD_WIDTH + ITEM_HORIZONTAL_MARGIN * 2;
 const log = (...args) => console.log("[SmartPicks]", ...args);
 
 const SmartPicks = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [categories, setCategories] = useState(["All"]);
@@ -672,8 +672,8 @@ const SmartPicks = () => {
   const handleCardPress = useCallback(
     (productId, item) => {
       try {
-        navigation.navigate("ViewProduct", {
-          productId: String(productId),
+        router.push({ pathname: '/ViewProduct', params: {
+          productId: String(productId }),
           product: item,
         });
       } catch (err) {

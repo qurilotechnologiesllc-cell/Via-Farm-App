@@ -70,7 +70,7 @@ const ProductCard = ({ item, onPress }) => {
 };
 
 const LocalBest = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -127,7 +127,7 @@ const LocalBest = () => {
   };
 
   const handleLogin = () => {
-    navigation.navigate("login");
+    router.push({ pathname: '/login' });
   };
 
   const openProductDetails = (product) => {
@@ -136,7 +136,7 @@ const LocalBest = () => {
       console.warn("openProductDetails: missing product id", product);
       return;
     }
-    navigation.navigate("ViewProduct", { productId, product });
+    router.push({ pathname: '/ViewProduct', params: { productId, product } });
   };
 
   // Loading
@@ -149,7 +149,7 @@ const LocalBest = () => {
           </Text>
           <TouchableOpacity
             style={styles.seeButton}
-            onPress={() => navigation.navigate("LocalBestView")}
+            onPress={() => router.push({ pathname: '/LocalBestView' })}
           >
             <Image
               source={require("../../../assets/via-farm-img/icons/see.png")}
@@ -186,7 +186,7 @@ const LocalBest = () => {
           </Text>
           <TouchableOpacity
             style={styles.seeButton}
-            onPress={() => navigation.navigate("LocalBestView")}
+            onPress={() => router.push({ pathname: '/LocalBestView' })}
           >
             <Image
               source={require("../../../assets/via-farm-img/icons/see.png")}
@@ -234,7 +234,7 @@ const LocalBest = () => {
         </Text>
         <TouchableOpacity
           style={styles.seeButton}
-          onPress={() => navigation.navigate("LocalBestView")}
+          onPress={() => router.push({ pathname: '/LocalBestView' })}
         >
           <Text allowFontScaling={false} style={styles.link}>
             See All

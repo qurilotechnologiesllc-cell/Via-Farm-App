@@ -863,7 +863,7 @@ const CouponForm = ({
 
 const CreateCouponModal = (props) => (
   <CouponForm
-    title="Create a Coupon"
+    title="Create a Coupon test"
     submitButtonText="Create Coupon"
     initialData={{}}
     {...props}
@@ -890,7 +890,7 @@ const MyCoupons = () => {
   const threeDotsRefs = useRef({});
   const [createModalVisible, setCreateModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const getAuthToken = async () => {
     try {
@@ -1264,7 +1264,7 @@ const MyCoupons = () => {
       <View style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={() => router.back()}
             style={styles.headerIcon}
           >
             <Image

@@ -1,6 +1,6 @@
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -44,7 +44,7 @@ const ProductCard = ({ id, name, image, onPress }) => {
 };
 
 const Fruits = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -133,10 +133,10 @@ const Fruits = () => {
     }
 
     try {
-      navigation.navigate("ViewProduct", { productId });
+      router.push({ pathname: '/ViewProduct', params: { productId } });
     } catch (e1) {
       try {
-        navigation.navigate("ViewOrderProduct", { productId });
+        router.push({ pathname: '/ViewOrderProduct', params: { productId } });
       } catch (e2) {
         console.error("Navigation error:", e1, e2);
         Alert.alert(
@@ -154,7 +154,7 @@ const Fruits = () => {
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Fruits</Text>
           <TouchableOpacity
-            onPress={() => navigation.navigate("ViewAllFruits")}
+            onPress={() => router.push({ pathname: '/ViewAllFruits' })}
           >
             <Text style={styles.link}>View All</Text>
           </TouchableOpacity>
@@ -174,7 +174,7 @@ const Fruits = () => {
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Fruits</Text>
           <TouchableOpacity
-            onPress={() => navigation.navigate("ViewAllFruits")}
+            onPress={() => router.push({ pathname: '/ViewAllFruits' })}
           >
             <Text style={styles.link}>View All</Text>
           </TouchableOpacity>
@@ -205,7 +205,7 @@ const Fruits = () => {
         <Text style={styles.heading}>Fruits</Text>
         <TouchableOpacity
           style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
-          onPress={() => navigation.navigate("ViewAllFruits")}
+          onPress={() => router.push({ pathname: '/ViewAllFruits' })}
         >
           <Text style={styles.link}>See All</Text>
           <Image source={require("../../assets/via-farm-img/icons/see.png")} />

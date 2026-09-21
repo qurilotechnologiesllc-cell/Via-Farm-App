@@ -1,7 +1,7 @@
 // File: ViewVendors.tsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import {
@@ -116,11 +116,11 @@ const ViewVendors = () => {
   };
 
   const handleLogin = () => {
-    navigation.navigate("login");
+    router.push({ pathname: '/login' });
   };
 
   const handleVendorPress = (vendorId: string) => {
-    navigation.navigate("VendorsDetails", { vendorId });
+    router.push({ pathname: '/VendorsDetails', params: { vendorId } });
   };
 
   if (loading) {
@@ -141,7 +141,7 @@ const ViewVendors = () => {
       <View style={styles.mainContainer}>
         <View style={styles.integratedHeader}>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={() => router.back()}
             style={styles.backButton}
           >
             <Ionicons name="arrow-back" size={24} color="#333" />

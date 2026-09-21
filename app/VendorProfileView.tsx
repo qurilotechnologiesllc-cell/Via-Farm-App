@@ -1,7 +1,7 @@
 // VendorProfileViewDetails.jsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import {
@@ -25,8 +25,8 @@ const API_BASE =
     : "https://vi-farm-backend.onrender.com";
 
 const VendorProfileViewDetails = () => {
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
   const rawParams = route?.params || {};
   const vendorFromParams =
     rawParams.user || rawParams.vendor || rawParams.userData || rawParams;
@@ -96,7 +96,7 @@ const VendorProfileViewDetails = () => {
           <Text style={styles.noDataText}>No vendor data found</Text>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => navigation.goBack()}
+            onPress={() => router.back()}
           >
             <Text style={styles.backButtonText}>Go Back</Text>
           </TouchableOpacity>
@@ -248,7 +248,7 @@ const VendorProfileViewDetails = () => {
           <Image source={{ uri: image }} style={styles.headerImage} />
           <TouchableOpacity
             style={styles.backBtn}
-            onPress={() => navigation.goBack()}
+            onPress={() => router.back()}
           >
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>

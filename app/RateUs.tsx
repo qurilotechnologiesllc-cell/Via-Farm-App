@@ -20,7 +20,7 @@ const APP_STORE_LINK =
   "https://play.google.com/store/apps/details?id=your.app.id"; 
 
 const RateUs = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const openStore = async () => {
     try {

@@ -1,7 +1,7 @@
 // VendorsDetails.tsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -446,8 +446,8 @@ const ProductCardLocal = ({
    VendorsDetails main screen component
    ------------------------------------------------------------------ */
 const VendorsDetails = () => {
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
   const params: any = (route as any).params || {};
   const vendorId = params?.vendorId;
 
@@ -1836,7 +1836,7 @@ export default VendorsDetails;
 // // VendorsDetails.tsx
 // import { Ionicons } from '@expo/vector-icons';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
-// import { useNavigation, useRoute } from '@react-navigation/native';
+// import { useRouter, useNavigation } from 'expo-router';
 // import axios from 'axios';
 // import React, { useEffect, useRef, useState } from 'react';
 // import {
@@ -2116,8 +2116,8 @@ export default VendorsDetails;
 //    VendorsDetails main screen component
 //    ------------------------------------------------------------------ */
 // const VendorsDetails = () => {
-//   const navigation = useNavigation();
-//   const route = useRoute();
+//   const router = useRouter();
+//   const params = useLocalSearchParams();
 //   const params: any = (route as any).params || {};
 //   const vendorId = params?.vendorId;
 

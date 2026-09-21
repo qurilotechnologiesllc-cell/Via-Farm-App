@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import React, { useState } from "react";
 import {
@@ -29,8 +29,8 @@ const SetPasswordAfterForget = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
 
   const mobileNumber = route.params?.mobileNumber || "";
 
@@ -77,7 +77,7 @@ const SetPasswordAfterForget = () => {
         Alert.alert(
           "Success",
           response.data.message || "Password reset successful!",
-          [{ text: "OK", onPress: () => navigation.navigate("login") }],
+          [{ text: "OK", onPress: () => router.push({ pathname: '/login' }) }],
         );
       } else {
         Alert.alert(

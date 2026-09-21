@@ -144,7 +144,7 @@ const ProductCard = ({ item, onPress }) => {
 
 // ---------- Main Component ----------
 const FressPopular = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -198,7 +198,7 @@ const FressPopular = () => {
   };
 
   const handleLogin = () => {
-    navigation.navigate("login");
+    router.push({ pathname: '/login' });
   };
 
   const openProductDetails = (product) => {
@@ -212,10 +212,10 @@ const FressPopular = () => {
       }
 
       // Navigate to ViewProduct screen with product data
-      navigation.navigate("ViewProduct", {
+      router.push({ pathname: '/ViewProduct', params: {
         productId: product._id,
         product: product,
-      });
+      } });
     } catch (err) {
       console.error("Navigation error:", err);
     }
@@ -231,7 +231,7 @@ const FressPopular = () => {
           </Text>
           <TouchableOpacity
             style={styles.seeButton}
-            onPress={() => navigation.navigate("AllCategory")}
+            onPress={() => router.push({ pathname: '/AllCategory' })}
           >
             <Image
               source={require("../../../assets/via-farm-img/icons/see.png")}
@@ -267,7 +267,7 @@ const FressPopular = () => {
           </Text>
           <TouchableOpacity
             style={styles.seeButton}
-            onPress={() => navigation.navigate("AllCategory")}
+            onPress={() => router.push({ pathname: '/AllCategory' })}
           >
             <Image
               source={require("../../../assets/via-farm-img/icons/see.png")}
@@ -316,7 +316,7 @@ const FressPopular = () => {
 
         <TouchableOpacity
           style={styles.seeButton}
-          onPress={() => navigation.navigate("ViewAllFressPop")}
+          onPress={() => router.push({ pathname: '/ViewAllFressPop' })}
         >
           <Text allowFontScaling={false} style={styles.link}>
             See All

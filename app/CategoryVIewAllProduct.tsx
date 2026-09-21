@@ -1,7 +1,7 @@
 // CategoryViewAllProduct.tsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -392,8 +392,8 @@ const ProductCard = ({
    - Adds filter modal (Apply only when Apply Filters clicked)
    --------------------------- */
 const CategoryViewAllProduct = () => {
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
 
   const categoryName = route.params?.categoryName || "Products";
   const categoryId = route.params?.categoryId;
@@ -859,7 +859,7 @@ const CategoryViewAllProduct = () => {
         Alert.alert("Error", "Product id missing");
         return;
       }
-      navigation.navigate("ViewProduct", { productId, product });
+      router.push({ pathname: '/ViewProduct', params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert("Navigation Error", "Could not open product details.");
@@ -877,7 +877,7 @@ const CategoryViewAllProduct = () => {
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
       {/* Header with Search + Filter icon */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => router.back()}>
           <Image
             source={require("../assets/via-farm-img/icons/groupArrow.png")}
             style={{ width: scale(32), height: scale(32) }}

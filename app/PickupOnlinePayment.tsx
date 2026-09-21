@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import * as Clipboard from "expo-clipboard";
 import * as Linking from "expo-linking";
@@ -26,8 +26,8 @@ const normalizeFont = (v) => Math.round(v);
 
 // ---------- component ----------
 export default function PickupOnlinePayment() {
-  const route = useRoute();
-  const navigation = useNavigation();
+  const params = useLocalSearchParams();
+  const router = useRouter();
   const params = route.params || {};
   const orderPayload = params.orderPayload || null;
   const initialAmount = params.amount ?? null;
@@ -401,7 +401,7 @@ export default function PickupOnlinePayment() {
               clearInterval(pollRef.current);
               pollRef.current = null;
             }
-            navigation.navigate("index"); // or navigation.replace("index")
+            router.push({ pathname: '/index' }); // or navigation.replace("index")
           },
         },
       ],
@@ -427,9 +427,9 @@ export default function PickupOnlinePayment() {
 
   const goToDonate = () => {
     try {
-      navigation.navigate("Donate");
+      router.push({ pathname: '/Donate' });
     } catch (err) {
-      navigation.goBack();
+      router.back();
     }
   };
 
@@ -451,7 +451,7 @@ export default function PickupOnlinePayment() {
         </Text>
         <TouchableOpacity
           style={styles.button}
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
         >
           <Text allowFontScaling={false} style={styles.btnText}>
             Go back

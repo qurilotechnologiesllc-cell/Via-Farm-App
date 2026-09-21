@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -190,7 +190,7 @@ const ProductCard = ({
 
 // ----------------- ViewAllSeeds (parent) -----------------
 const ViewAllSeeds = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [seeds, setSeeds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -483,7 +483,7 @@ const ViewAllSeeds = () => {
         Alert.alert("Error", "Product id missing");
         return;
       }
-      navigation.navigate("ViewProduct", { productId, product });
+      router.push({ pathname: '/ViewProduct', params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert(
@@ -504,7 +504,7 @@ const ViewAllSeeds = () => {
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
       {/* Header with Search */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => router.back()}>
           <Image
             source={require("../assets/via-farm-img/icons/groupArrow.png")}
             style={{ width: scale(32), height: scale(32) }}

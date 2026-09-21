@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import { useState } from "react";
 import {
   Alert,
@@ -22,7 +22,7 @@ const API_BASE = "https://vi-farm-backend.onrender.com/api/auth";
 const LoginOtp = () => {
   const [mobileNumber, setMobileNumber] = useState("");
   const [loading, setLoading] = useState(false);
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const handleGetOtp = async () => {
     // Basic validation
@@ -85,8 +85,8 @@ const LoginOtp = () => {
               {
                 text: "OK",
                 onPress: () => {
-                  navigation.navigate("VerifyOtpWithLogin", {
-                    mobileNumber: mobileNumber.trim(),
+                  router.push({ pathname: '/VerifyOtpWithLogin', params: {
+                    mobileNumber: mobileNumber.trim( }),
                   });
                 },
               },
@@ -97,8 +97,8 @@ const LoginOtp = () => {
             {
               text: "OK",
               onPress: () => {
-                navigation.navigate("VerifyOtpWithLogin", {
-                  mobileNumber: mobileNumber.trim(),
+                router.push({ pathname: '/VerifyOtpWithLogin', params: {
+                  mobileNumber: mobileNumber.trim( }),
                 });
               },
             },
@@ -180,7 +180,7 @@ const LoginOtp = () => {
 
               <TouchableOpacity
                 style={styles.backButton}
-                onPress={() => navigation.goBack()}
+                onPress={() => router.back()}
               >
                 <Text allowFontScaling={false} style={styles.backButtonText}>
                   Back to Login

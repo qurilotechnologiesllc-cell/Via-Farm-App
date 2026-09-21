@@ -1,7 +1,7 @@
 // ViewAllAroundIndia.jsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import { goBack } from "expo-router/build/global-state/routing";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -420,7 +420,7 @@ const ProductCard = ({
 
 // ----------------- ViewAllAroundIndia (parent) -----------------
 const ViewAllAroundIndia = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const { fetchBuyerLocation } = useContext(AuthContext) || {};
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -848,7 +848,7 @@ const ViewAllAroundIndia = () => {
         console.error("openProductDetails: Product id missing");
         return;
       }
-      navigation.navigate("ViewProduct", { productId, product });
+      router.push({ pathname: '/ViewProduct', params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
     }
@@ -864,7 +864,7 @@ const ViewAllAroundIndia = () => {
 
   const handleUpdateLocation = async () => {
     await fetchBuyerLocation?.();
-    navigation.navigate("profile");
+    router.push({ pathname: '/profile' });
   };
 
   // Filter popup control

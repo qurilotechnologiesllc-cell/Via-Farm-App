@@ -43,7 +43,7 @@ const MyOrdersScreen = () => {
   const [slideAnim] = useState(new Animated.Value(SCREEN_HEIGHT));
   const [submitLoading, setSubmitLoading] = useState(false);
 
-  const navigation = useNavigation();
+  const router = useRouter();
 
   // API Configuration
   const API_BASE = "https://vi-farm-backend.onrender.com";
@@ -136,7 +136,7 @@ const MyOrdersScreen = () => {
 
       if (!token) {
         setError("No authentication token found. Please login again.");
-        navigation.navigate("login");
+        router.push({ pathname: '/login' });
         return;
       }
 
@@ -162,7 +162,7 @@ const MyOrdersScreen = () => {
       const status = err?.response?.status;
       if (status === 401) {
         setError("Session expired. Please login again.");
-        navigation.navigate("login");
+        router.push({ pathname: '/login' });
       } else if (status === 404) {
         setOrders([]);
       } else {
@@ -255,7 +255,7 @@ const MyOrdersScreen = () => {
       if (!token) {
         setError("User not logged in. Please log in again.");
         setSubmitLoading(false);
-        navigation.navigate("login");
+        router.push({ pathname: '/login' });
         return;
       }
 
@@ -435,10 +435,10 @@ const MyOrdersScreen = () => {
   // Navigate to order details with full order data
   const handleOrderCardPress = (order) => {
     try {
-      navigation.navigate("ViewOrderDetails", {
+      router.push({ pathname: '/ViewOrderDetails', params: {
         order: order.fullOrder || order,
         orderId: order.id,
-      });
+      } });
     } catch (err) {
       console.error("Navigation error:", err);
       setError("Unable to open order details. Please try again.");
@@ -448,10 +448,10 @@ const MyOrdersScreen = () => {
   // Navigate to product details
   const handleProductPress = (orderId, productId) => {
     try {
-      navigation.navigate("ViewOrderProduct", {
+      router.push({ pathname: '/ViewOrderProduct', params: {
         orderId: orderId,
         productId: productId,
-      });
+      } });
     } catch (err) {
       console.error("Navigation error:", err);
       setError("Unable to open product details. Please try again.");
@@ -496,7 +496,7 @@ const MyOrdersScreen = () => {
   };
 
   const backOrder = () => {
-    navigation.navigate("profile");
+    router.push({ pathname: '/profile' });
   };
 
   const clearSearch = () => {

@@ -30,7 +30,7 @@ import {
 import { saveToken } from "../utility/Storage";
 
 export default function LoginScreen() {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [mobile, setMobile] = useState("9696340330");
   const [password, setPassword] = useState("mmmmmm");
   const { login } = useContext(AuthContext);
@@ -81,9 +81,9 @@ export default function LoginScreen() {
     }
   };
 
-  const handleOtpLogin = () => navigation.navigate("loginWithOtp");
-  const ForgetPassword = () => navigation.navigate("forget-password");
-  const registerNew = () => navigation.navigate("register");
+  const handleOtpLogin = () => router.push({ pathname: '/loginWithOtp' });
+  const ForgetPassword = () => router.push({ pathname: '/forget-password' });
+  const registerNew = () => router.push({ pathname: '/register' });
 
   return (
     <SafeAreaView style={styles.container}>

@@ -38,7 +38,7 @@ const scaleFont = (size) => {
 
 export default function ProductDetailScreen() {
   const { productId } = useLocalSearchParams();
-  const navigation = useNavigation();
+  const router = useRouter();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -691,7 +691,7 @@ export default function ProductDetailScreen() {
   };
 
   const openVendorMap = () => {
-    navigation.navigate("map");
+    router.push({ pathname: '/map' });
   };
 
   const openRecommended = (id) => {
@@ -758,11 +758,11 @@ export default function ProductDetailScreen() {
   };
 
   const headerWishlistPress = () => {
-    navigation.navigate("wishlist");
+    router.push({ pathname: '/wishlist' });
   };
 
   const headerCartPress = () => {
-    navigation.navigate("OnlyRoutingCart");
+    router.push({ pathname: '/OnlyRoutingCart' });
   };
 
   // Fetch wishlist count
@@ -2122,7 +2122,7 @@ const modalStyles = StyleSheet.create({
 //   });
 //   const [vendorExpanded, setVendorExpanded] = useState(false);
 //   const slideAnim = useState(new Animated.Value(300))[0];
-//   const navigation = useNavigation();
+//   const router = useRouter();
 //   const { orderId } = useLocalSearchParams();
 
 // const fetchBuyerAddress = async () => {
@@ -2366,8 +2366,8 @@ const modalStyles = StyleSheet.create({
 //   });
 
 //   const handleAddressSelect = (address) => { setSelectedAddress(address); setPincode(address.pincode); closeModal(); };
-//   const MoveToNewAddress = () => { setModalVisible(false); navigation.navigate("AddNewAddress"); };
-//   const backOrderPage = () => navigation.navigate("MyOrder");
+//   const MoveToNewAddress = () => { setModalVisible(false); router.push({ pathname: '/AddNewAddress' }); };
+//   const backOrderPage = () => router.push({ pathname: '/MyOrder' });
 //   const handleNavigate = () => alert(`Navigating to Vendor Location: ${product.vendorDetails?.address?.city || 'Unknown'}`); // Placeholder function
 
 //   if (loading) return (<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color="green" /></View>);
@@ -2380,10 +2380,10 @@ const modalStyles = StyleSheet.create({
 //         <TouchableOpacity onPress={backOrderPage} style={styles.headerLeft}><Image source={require('../assets/via-farm-img/icons/groupArrow.png')} /></TouchableOpacity>
 //         <Text style={styles.headerTitle} numberOfLines={1}>{product.name}</Text>
 //         <View style={styles.headerRight}>
-//           <TouchableOpacity style={{ marginRight: 15 }} onPress={() => navigation.navigate("wishlist")} >
+//           <TouchableOpacity style={{ marginRight: 15 }} onPress={() => router.push({ pathname: '/wishlist' })} >
 //             <Ionicons name={inWishlist ? "heart" : "heart-outline"} size={24} color={inWishlist ? "red" : "black"} />
 //           </TouchableOpacity>
-//           <TouchableOpacity onPress={() => navigation.navigate("myCard")}>
+//           <TouchableOpacity onPress={() => router.push({ pathname: '/myCard' })}>
 //             <Image source={require("../assets/via-farm-img/icons/shoppinCard.png")} />
 //           </TouchableOpacity>
 //         </View>

@@ -360,7 +360,7 @@ const ProductCard = ({
 
 // ========== MyWishlist Screen ==========
 const MyWishlist = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const [wishlistData, setWishlistData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
@@ -696,7 +696,7 @@ const MyWishlist = () => {
       }
       navigation.push
         ? navigation.push("ViewProduct", { productId, product })
-        : navigation.navigate("ViewProduct", { productId, product });
+        : router.push({ pathname: '/ViewProduct', params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert(

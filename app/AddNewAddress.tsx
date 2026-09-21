@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import * as Location from "expo-location";
 import React, { useState } from "react";
@@ -22,7 +22,7 @@ import { moderateScale, normalizeFont, scale } from "./Responsive";
 const API_BASE = "https://vi-farm-backend.onrender.com";
 
 const AddNewAddress = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const [formData, setFormData] = useState({
     pinCode: "",
@@ -154,7 +154,7 @@ const AddNewAddress = () => {
         Alert.alert("Success", "Address added successfully!", [
           {
             text: "OK",
-            onPress: () => navigation.goBack(),
+            onPress: () => router.back(),
           },
         ]);
       } else {
@@ -196,7 +196,7 @@ const AddNewAddress = () => {
     }
   };
 
-  const handleCancel = () => navigation.goBack();
+  const handleCancel = () => router.back();
 
   return (
     <SafeAreaView style={styles.container}>

@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -46,7 +46,7 @@ const ViewVendors = ({ title = "Vendors Near You" }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const fetchVendorsNearYou = async () => {
     try {
@@ -110,7 +110,7 @@ const ViewVendors = ({ title = "Vendors Near You" }) => {
 
       <TouchableOpacity
         style={styles.seeButton}
-        onPress={() => navigation.navigate("VendorsSeeAll")}
+        onPress={() => router.push({ pathname: '/VendorsSeeAll' })}
       >
         <Text allowFontScaling={false} style={styles.link}>
           See All
@@ -163,7 +163,7 @@ const ViewVendors = ({ title = "Vendors Near You" }) => {
           renderItem={({ item }) => (
             <TouchableOpacity
               onPress={() =>
-                navigation.navigate("VendorsDetails", { vendorId: item.id })
+                router.push({ pathname: '/VendorsDetails', params: { vendorId: item.id } })
               }
               activeOpacity={0.85}
               style={{ marginBottom: CARD_GAP }}

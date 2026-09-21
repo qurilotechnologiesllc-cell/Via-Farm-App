@@ -1,5 +1,5 @@
 import Card from "@/components/common/card";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -94,8 +94,8 @@ const CategoryCard = () => {
   // Handle Category Card Press
   const handleCategoryPress = (categoryId: string, categoryName: string) => {
     try {
-      navigation.navigate("CategoryVIewAllProduct", {
-        categoryId: String(categoryId),
+      router.push({ pathname: '/CategoryVIewAllProduct', params: {
+        categoryId: String(categoryId }),
         categoryName: categoryName,
       });
     } catch (err) {
@@ -106,7 +106,7 @@ const CategoryCard = () => {
 
   const gotoAllCategory = () => {
     try {
-      navigation.navigate("category");
+      router.push({ pathname: '/category' });
     } catch (err) {
       console.error("Navigation error:", err);
       Alert.alert("Error", "Unable to navigate to all categories.");

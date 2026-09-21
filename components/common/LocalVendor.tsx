@@ -1,6 +1,6 @@
 import { moderateScale, normalizeFont } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import {
@@ -33,7 +33,7 @@ const normalizeCategoryArray = (catField) => {
 const FreshVendor = () => {
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const fetchVendors = async () => {
     try {
@@ -105,11 +105,11 @@ const FreshVendor = () => {
   const openVendorDetails = (vendor) => {
     const vendorId = vendor?.id || vendor?._id || vendor?.raw?.id;
     if (!vendorId) return;
-    navigation.navigate("VendorsDetails", { vendorId, vendor });
+    router.push({ pathname: '/VendorsDetails', params: { vendorId, vendor } });
   };
 
   const AllVendor = () => {
-    navigation.navigate("VendorsSeeAll");
+    router.push({ pathname: '/VendorsSeeAll' });
   };
 
   if (loading) {

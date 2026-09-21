@@ -1,7 +1,7 @@
 // ProductVarieties.jsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -367,8 +367,8 @@ const ProductCard = ({
 
 // ----------------- ProductVarieties (parent) -----------------
 const ProductVarieties = () => {
-  const route = useRoute();
-  const navigation = useNavigation();
+  const params = useLocalSearchParams();
+  const router = useRouter();
   const { product, productId, variety } = route.params || {};
 
   const [loading, setLoading] = useState(true);
@@ -763,7 +763,7 @@ const ProductVarieties = () => {
         Alert.alert("Error", "Product id missing");
         return;
       }
-      navigation.navigate("ViewProduct", { productId: prodId, product: prod });
+      router.push({ pathname: '/ViewProduct', params: { productId: prodId, product: prod } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert("Navigation Error", "Could not open product details");
@@ -827,7 +827,7 @@ const ProductVarieties = () => {
       {/* Header with Search + Filter icon */}
 
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => router.back()}>
           <Image
             source={require("../assets/via-farm-img/icons/groupArrow.png")}
             style={{ width: scale(32), height: scale(32) }}

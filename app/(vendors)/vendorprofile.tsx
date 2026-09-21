@@ -961,7 +961,7 @@ const VendorProfile = () => {
   const [editLocationModalVisible, setEditLocationModalVisible] =
     useState(false);
   const [editProfileModalVisible, setEditProfileModalVisible] = useState(false);
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const getAvatarLetter = (name) =>
     name && name.length > 0 ? name.charAt(0).toUpperCase() : "U";
@@ -1104,13 +1104,13 @@ const VendorProfile = () => {
             style={styles.profileSection}
             activeOpacity={0.9}
             onPress={() =>
-              navigation.navigate("VendorProfileView", { user: fullUser })
+              router.push({ pathname: '/VendorProfileView', params: { user: fullUser } })
             }
           >
           <TouchableOpacity
             style={styles.ratingBadge}
             onPress={() =>
-              navigation.navigate("VendorProfileView", { user: fullUser })
+              router.push({ pathname: '/VendorProfileView', params: { user: fullUser } })
             }
           >
             <Ionicons
@@ -1213,19 +1213,19 @@ const VendorProfile = () => {
             icon="pricetag-outline"
             title="My Coupons"
             subtitle="Your available discount coupons"
-            onPress={() => navigation.navigate("MyCoupons")}
+            onPress={() => router.push({ pathname: '/MyCoupons' })}
           />
           <ProfileMenuItem
             icon="language"
             title="Language"
             subtitle="Select your preferred language"
-            onPress={() => navigation.navigate("Language")}
+            onPress={() => router.push({ pathname: '/Language' })}
           />
           <ProfileMenuItem
             icon="headset-outline"
             title="Customer Support"
             subtitle="We are happy to assist you!"
-            onPress={() => navigation.navigate("CustomerSupport")}
+            onPress={() => router.push({ pathname: '/CustomerSupport' })}
           />
           <ProfileMenuItem
             icon="shield-checkmark-outline"
@@ -1237,13 +1237,13 @@ const VendorProfile = () => {
             icon="information-circle-outline"
             title="About Us"
             subtitle="Get to know about us"
-            onPress={() => navigation.navigate("AboutUs")}
+            onPress={() => router.push({ pathname: '/AboutUs' })}
           />
           <ProfileMenuItem
             icon="star-outline"
             title="Rate Us"
             subtitle="Rate your experience on Play Store"
-            onPress={() => navigation.navigate("RateUs")}
+            onPress={() => router.push({ pathname: '/RateUs' })}
           />
         </View>
 

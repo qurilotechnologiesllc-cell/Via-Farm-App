@@ -22,7 +22,7 @@ export default function RegisterScreen() {
   const { signup } = useContext(AuthContext);
   const [mobile, setMobile] = useState("");
   const router = useRouter();
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const handleSignup = async () => {
     if (!mobile || mobile.length < 10) {
@@ -53,7 +53,7 @@ export default function RegisterScreen() {
   };
 
   const loginPage = () => {
-    navigation.navigate("login");
+    router.push({ pathname: '/login' });
   };
 
   return (

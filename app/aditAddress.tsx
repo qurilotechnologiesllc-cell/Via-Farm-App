@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import {
@@ -19,8 +19,8 @@ import { moderateScale, normalizeFont } from "./Responsive";
 const API_BASE = "https://vi-farm-backend.onrender.com";
 
 const EditAddress = () => {
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
 
   // Address passed from previous screen
   const { address } = route.params;
@@ -102,7 +102,7 @@ const EditAddress = () => {
 
       if (res.data.success) {
         Alert.alert("Success", "Address updated successfully!");
-        navigation.goBack();
+        router.back();
       } else {
         Alert.alert("Error", res.data.message || "Something went wrong");
       }
@@ -120,7 +120,7 @@ const EditAddress = () => {
     }
   };
 
-  const handleCancel = () => navigation.goBack();
+  const handleCancel = () => router.back();
 
   return (
     <SafeAreaView style={styles.container}>

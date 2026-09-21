@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useRouter, useNavigation } from 'expo-router';
 import React from 'react';
 import {
   FlatList,
@@ -14,8 +14,8 @@ import {
 import { moderateScale, normalizeFont, scale } from './Responsive';
 
 const SeeAllReview = () => {
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
   const { vendor, reviews } = (route.params || {}) as any;
 
   if (!vendor) return <Text style={{ padding: 16 }}>No vendor data found</Text>;
@@ -98,7 +98,7 @@ const SeeAllReview = () => {
         <Image source={{ uri: image }} style={styles.headerImage} />
         <TouchableOpacity
           style={styles.backBtn}
-          onPress={() => navigation.goBack()}>
+          onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
       </View>

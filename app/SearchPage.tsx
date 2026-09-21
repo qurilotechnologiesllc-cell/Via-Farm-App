@@ -1,7 +1,7 @@
 import { AuthContext } from "@/app/context/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import {
@@ -42,8 +42,8 @@ const normalizeFont = (size) => {
 const API_BASE_URL = "https://vi-farm-backend.onrender.com";
 
 const SearchPage = () => {
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
   const { searchQuery, currentFilters, initialResults } = route.params || {};
 
   const { user, address } = useContext(AuthContext);
@@ -702,10 +702,10 @@ const SearchPage = () => {
   };
 
   const handleProductClick = (product) => {
-    navigation.navigate("ViewProduct", {
+    router.push({ pathname: '/ViewProduct', params: {
       productId: product._id || product.id,
       product: product,
-    });
+    } });
   };
 
   // Product Card Component
@@ -883,7 +883,7 @@ const SearchPage = () => {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
         >
           <Ionicons name="arrow-back" size={24} color="#333" />
         </TouchableOpacity>

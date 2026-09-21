@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { useRoute } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import React, { useRef, useState } from "react";
 import {
   Alert,
@@ -28,7 +28,7 @@ const VerifyOtpWithLogin = () => {
   const [resendLoading, setResendLoading] = useState(false);
   const [timer, setTimer] = useState(60);
   const router = useRouter();
-  const route = useRoute();
+  const params = useLocalSearchParams();
   const mobileNumber = String(route.params?.mobileNumber || "").trim();
   const otpInputs = useRef([]);
 

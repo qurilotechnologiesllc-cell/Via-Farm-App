@@ -39,7 +39,7 @@ const scaleFont = (size) => {
 
 export default function ProductDetailScreen() {
   const { productId } = useLocalSearchParams();
-  const navigation = useNavigation();
+  const router = useRouter();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -642,7 +642,7 @@ export default function ProductDetailScreen() {
   };
 
   const openVendorMap = () => {
-    navigation.navigate("map");
+    router.push({ pathname: '/map' });
   };
 
   const openRecommended = (id) => {
@@ -704,11 +704,11 @@ export default function ProductDetailScreen() {
   };
 
   const headerWishlistPress = () => {
-    navigation.navigate("wishlist");
+    router.push({ pathname: '/wishlist' });
   };
 
   const headerCartPress = () => {
-    navigation.navigate("OnlyRoutingCart");
+    router.push({ pathname: '/OnlyRoutingCart' });
   };
 
   if (loading) {

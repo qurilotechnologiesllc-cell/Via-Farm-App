@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -38,8 +38,8 @@ const normalizeFont = (size) => {
 };
 
 const SuggestionCard = ({ productId: propProductId }) => {
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
 
   const productId = propProductId || route?.params?.productId;
 
@@ -555,8 +555,8 @@ const SuggestionCard = ({ productId: propProductId }) => {
 
   const onProductPress = (product) => {
     try {
-      navigation.navigate("ViewProduct", {
-        productId: String(product.id),
+      router.push({ pathname: '/ViewProduct', params: {
+        productId: String(product.id }),
         product,
       });
     } catch (err) {

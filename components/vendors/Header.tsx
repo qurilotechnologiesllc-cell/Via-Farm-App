@@ -387,7 +387,7 @@ const Header = () => {
     useContext(AuthContext) || {};
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
-  const navigation = useNavigation();
+  const router = useRouter();
   const address = vendorAddress || {};
 
   useEffect(() => {
@@ -411,7 +411,7 @@ const Header = () => {
   };
 
   const handleNotification = () => {
-    navigation.navigate("Notification");
+    router.push({ pathname: '/Notification' });
   };
 
   const handleLocationPress = () => {

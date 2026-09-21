@@ -41,7 +41,7 @@ const { moderateScale, scale, verticalScale, normalizeFont } = Responsive;
 const SELECTED_VENDOR_KEY = "selectedVendorId_viafarm";
 
 const MyCart = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const [authToken, setAuthToken] = useState(null);
   const [cartItems, setCartItems] = useState([]);
@@ -758,13 +758,13 @@ const MyCart = () => {
     if (option === "pickup") {
       openPickupModal();
     } else {
-      navigation.navigate("ReviewOrder", {
+      router.push({ pathname: '/ReviewOrder', params: {
         vendorId: selectedVendor?.id,
         vendorName: selectedVendor?.name,
         items: selectedVendorItems,
         priceDetails: priceDetails,
         deliveryType: "Delivery",
-      });
+      } });
       setSelectedOption(option);
       closeModal();
     }
@@ -826,11 +826,11 @@ const MyCart = () => {
     if (paymentMethod === "online") {
       closePickupModal();
       setTimeout(() => {
-        navigation.navigate("PickupOnlinePayment", {
+        router.push({ pathname: '/PickupOnlinePayment', params: {
           amount: finalAmount,
           orderPayload,
           vendorId: selectedVendor.id,
-        });
+        } });
       }, 300);
       return;
     }
@@ -859,7 +859,7 @@ const MyCart = () => {
           setShowSuccessModal(true);
           setTimeout(() => {
             setShowSuccessModal(false);
-            navigation.navigate("index");
+            router.push({ pathname: '/index' });
           }, 3000);
         }, 350);
       } else {
@@ -924,10 +924,10 @@ const MyCart = () => {
     <View style={styles.cartCard}>
       <TouchableOpacity
         onPress={() =>
-          navigation.navigate("ViewProduct", {
+          router.push({ pathname: '/ViewProduct', params: {
             productId: item.id,
             product: item,
-          })
+          } })
         }
       >
         <Image
@@ -1066,7 +1066,7 @@ const MyCart = () => {
       </Text>
       <TouchableOpacity
         style={styles.shopNowButton}
-        onPress={() => navigation.navigate("index")}
+        onPress={() => router.push({ pathname: '/index' })}
       >
         <Text allowFontScaling={false} style={styles.shopNowText}>
           Shop Now

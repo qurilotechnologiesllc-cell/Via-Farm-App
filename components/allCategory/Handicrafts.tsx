@@ -1,6 +1,6 @@
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -44,7 +44,7 @@ const ProductCard = ({ id, name, image, onPress, product }) => {
 };
 
 const Handicrafts = () => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -131,17 +131,17 @@ const Handicrafts = () => {
 
     try {
       // send both id and full raw product to the detail screen
-      navigation.navigate("ViewProduct", {
+      router.push({ pathname: '/ViewProduct', params: {
         productId,
         product: product.raw ?? product,
-      });
+      } });
     } catch (e1) {
       console.error("Navigation primary route failed:", e1);
       try {
-        navigation.navigate("ViewOrderProduct", {
+        router.push({ pathname: '/ViewOrderProduct', params: {
           productId,
           product: product.raw ?? product,
-        });
+        } });
       } catch (e2) {
         console.error("Navigation fallback failed:", e2);
         Alert.alert(
@@ -159,7 +159,7 @@ const Handicrafts = () => {
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Handicrafts</Text>
           <TouchableOpacity
-            onPress={() => navigation.navigate("AllHandicrafts")}
+            onPress={() => router.push({ pathname: '/AllHandicrafts' })}
           >
             <Text style={styles.link}>View All</Text>
           </TouchableOpacity>
@@ -179,7 +179,7 @@ const Handicrafts = () => {
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Handicrafts</Text>
           <TouchableOpacity
-            onPress={() => navigation.navigate("AllHandicrafts")}
+            onPress={() => router.push({ pathname: '/AllHandicrafts' })}
           >
             <Text style={styles.link}>View All</Text>
           </TouchableOpacity>
@@ -218,7 +218,7 @@ const Handicrafts = () => {
             alignItems: "center",
             gap: 5,
           }}
-          onPress={() => navigation.navigate("ViewAllHandicrafts")}
+          onPress={() => router.push({ pathname: '/ViewAllHandicrafts' })}
         >
           <Text style={styles.link}>See All</Text>
           <Image source={require("../../assets/via-farm-img/icons/see.png")} />

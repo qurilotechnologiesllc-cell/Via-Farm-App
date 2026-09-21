@@ -392,7 +392,7 @@ export default function PaymentScreen({ route, navigation }) {
         onPress: () => {
           if (pollRef.current) clearInterval(pollRef.current);
           setPolling(false);
-          navigation.goBack();
+          router.back();
         },
       },
     ]);
@@ -459,7 +459,7 @@ export default function PaymentScreen({ route, navigation }) {
             paddingHorizontal: moderateScale(20),
             borderRadius: moderateScale(8),
           }}
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
         >
           <Text
             allowFontScaling={false}

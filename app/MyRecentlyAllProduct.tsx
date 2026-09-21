@@ -60,7 +60,7 @@ const AllRecently = () => {
   const stockButtonRefs = useRef({});
   const actionMenuRefs = useRef({});
   const categoryButtonRef = useRef(null);
-  const navigation = useNavigation();
+  const router = useRouter();
 
   useEffect(() => {
     const getAllCategory = async () => {
@@ -442,20 +442,20 @@ const AllRecently = () => {
           product: item._raw ?? item,
         });
       } else if (navigation?.navigate) {
-        navigation.navigate("VendorViewProduct", {
+        router.push({ pathname: '/VendorViewProduct', params: {
           productId: item.id,
           product: item._raw ?? item,
-        });
+        } });
       } else {
         console.warn("Navigation method not found");
       }
     } catch (err) {
       console.log("Navigation error:", err);
       try {
-        navigation.navigate("VendorViewProduct", {
+        router.push({ pathname: '/VendorViewProduct', params: {
           productId: item.id,
           product: item._raw ?? item,
-        });
+        } });
       } catch (e) {
         console.log("Fallback navigation failed:", e);
       }
@@ -603,7 +603,7 @@ const AllRecently = () => {
       <View style={styles.headerLeft}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
         >
           <Image
             source={require("../assets/via-farm-img/icons/groupArrow.png")}

@@ -6,9 +6,9 @@ import {
 import LocationPickerFields from "@/components/common/LocationPickerFields";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
 import axios from "axios";
 import * as Location from "expo-location";
+import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useContext, useEffect, useRef, useState } from "react";
 import {
@@ -61,7 +61,7 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
 
   const slideAnim = useState(new Animated.Value(width))[0];
   const slideUpAnim = useState(new Animated.Value(SCREEN_HEIGHT))[0];
-  const navigation = useNavigation();
+  const router = useRouter();
 
   // Address Form States
   const [formData, setFormData] = useState({
@@ -318,10 +318,13 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
   // Navigate to Search Page
   const navigateToSearchPage = () => {
     setShowSuggestions(false);
-    navigation.navigate("SearchPage", {
-      searchQuery: searchText.trim(),
-      currentFilters: filters,
-      initialResults: suggestions,
+    router.push({
+      pathname: "/SearchPage",
+      params: {
+        searchQuery: searchText.trim(),
+        currentFilters: filters,
+        initialResults: suggestions,
+      },
     });
   };
 
@@ -373,8 +376,9 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
 
   const handleProductClick = (product) => {
     setShowSuggestions(false);
-    navigation.navigate("ViewProduct", {
-      productId: product._id || product.id,
+    router.push({
+      pathname: "/ViewProduct",
+      params: { productId: product._id || product.id },
     });
   };
 
@@ -496,7 +500,7 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
   };
 
   const notification = () => {
-    navigation.navigate("Notification");
+    router.push({ pathname: "/Notification" });
   };
 
   useEffect(() => {
@@ -559,12 +563,12 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
       });
 
       const requestConfig = {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          timeout: 15000,
-        };
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 15000,
+      };
 
       const updateBuyerLocation = () =>
         axios.put(`${API_BASE_URL}/api/buyer/location`, payload, requestConfig);
@@ -719,7 +723,7 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.profileContainer}
-                onPress={() => navigation.navigate("profile")}
+                onPress={() => router.push({ pathname: "/profile" })}
               >
                 <View style={styles.profileCircle}>
                   {profilePicture ? (
@@ -1320,7 +1324,6 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
                   editable={!addressLoading}
                   allowFontScaling={false}
                 />
-
               </View>
             </ScrollView>
 
@@ -1881,7 +1884,7 @@ const styles = StyleSheet.create({
 // HeaderDesign_responsive_fonts.jsx
 // import { AuthContext } from '@/app/context/AuthContext';
 // import { Ionicons } from '@expo/vector-icons';
-// import { useNavigation } from '@react-navigation/native';
+// import { useRouter } from 'expo-router';
 // import React, { useContext, useEffect, useState } from 'react';
 // import {
 //   Dimensions,
@@ -1920,7 +1923,7 @@ const styles = StyleSheet.create({
 
 // export default function HeaderDesign() {
 //   const [searchText, setSearchText] = useState('');
-//   const navigation = useNavigation();
+//   const router = useRouter();
 
 //   const placeholders = ['Search by Products', 'Search by Name', 'Search by ID'];
 //   const [index, setIndex] = useState(0);

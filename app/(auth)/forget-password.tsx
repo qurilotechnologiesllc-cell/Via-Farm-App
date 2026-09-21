@@ -67,8 +67,8 @@ const ForgetPassword = () => {
             {
               text: "OK",
               onPress: () =>
-                navigation.navigate("forgetOtpVerify", {
-                  mobileNumber: mobileNumber.trim(),
+                router.push({ pathname: '/forgetOtpVerify', params: {
+                  mobileNumber: mobileNumber.trim( }),
                   otp: response.data.otp,
                 }),
             },

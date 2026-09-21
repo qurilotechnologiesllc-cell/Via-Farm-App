@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from 'expo-router';
 import axios from "axios";
 import React, { useContext, useEffect, useState } from "react";
 import {
@@ -41,7 +41,7 @@ const normalizeFont = (size) => {
 const POSSIBLE_TOKEN_KEYS = ["userToken", "token", "accessToken", "authToken"];
 
 const RelatedProduct = ({ productId: propProductId, cardWidth }) => {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [similar, setSimilar] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -561,8 +561,8 @@ const RelatedProduct = ({ productId: propProductId, cardWidth }) => {
 
   const onProductPress = (product) => {
     try {
-      navigation.navigate("ViewProduct", {
-        productId: String(product.id),
+      router.push({ pathname: '/ViewProduct', params: {
+        productId: String(product.id }),
         product,
       });
     } catch (err) {

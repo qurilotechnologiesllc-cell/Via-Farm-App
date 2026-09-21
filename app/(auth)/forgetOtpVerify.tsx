@@ -1,4 +1,4 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -24,8 +24,8 @@ const FORGET_API_BASE = "https://vi-farm-backend.onrender.com";
 const ForgetOtpVerify = () => {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [loading, setLoading] = useState(false);
-  const navigation = useNavigation();
-  const route = useRoute();
+  const router = useRouter();
+  const params = useLocalSearchParams();
 
   const { mobileNumber } = route.params || {};
 
@@ -79,9 +79,9 @@ const ForgetOtpVerify = () => {
           {
             text: "OK",
             onPress: () =>
-              navigation.navigate("setPasswordAfterForget", {
+              router.push({ pathname: '/setPasswordAfterForget', params: {
                 mobileNumber,
-              }),
+              } }),
           },
         ]);
       } else {

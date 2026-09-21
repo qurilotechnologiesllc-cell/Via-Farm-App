@@ -30,7 +30,7 @@ const AUTO_CLEAR_SERVER_COUPON = true;
 
 const ReviewOrder = () => {
   const router = useRouter();
-  const navigation = useNavigation();
+  const router = useRouter();
 
   // States
   const [products, setProducts] = useState([]);
@@ -755,7 +755,7 @@ const ReviewOrder = () => {
 
   const MoveToNewAddress = () => {
     setModalVisible(false);
-    navigation.navigate("AddNewAddress");
+    router.push({ pathname: '/AddNewAddress' });
   };
 
   // Proceed to payment
@@ -772,12 +772,12 @@ const ReviewOrder = () => {
     const totalItems = products.reduce((sum, p) => sum + (p.quantity || 0), 0);
     const amountToPay = totals.totalAmount;
 
-    navigation.navigate("Payment", {
+    router.push({ pathname: '/Payment', params: {
       addressId: selectedAddress.id,
       deliveryType: "Delivery",
       comments: comments || "Deliver before 8 PM please",
       paymentMethod: "UPI",
-      totalAmount: Number(amountToPay.toFixed(2)),
+      totalAmount: Number(amountToPay.toFixed(2 })),
       totalItems: totalItems.toString(),
     });
   };
@@ -886,7 +886,7 @@ const ReviewOrder = () => {
                 Alert.alert("Error", "Product id missing");
                 return;
               }
-              navigation.navigate("ViewProduct", { productId: pid, product });
+              router.push({ pathname: '/ViewProduct', params: { productId: pid, product } });
             }}
           >
             <Image
@@ -982,7 +982,7 @@ const ReviewOrder = () => {
         </Text>
         <TouchableOpacity
           style={styles.shopButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
         >
           <Text allowFontScaling={false} style={styles.shopButtonText}>
             Continue Shopping
@@ -1495,7 +1495,7 @@ const ReviewOrder = () => {
                       onPress={() => {
                         closeModal();
                         setTimeout(() => {
-                          navigation.navigate("aditAddress", {
+                          router.push({ pathname: '/aditAddress', params: {
                             address: {
                               id: address.id,
                               pincode: address.pincode,
@@ -1506,7 +1506,7 @@ const ReviewOrder = () => {
                               isDefault: address.isDefault || false,
                               name: address.name || "Buyer",
                             },
-                          });
+                          } });
                         }, 300);
                       }}
                     >
