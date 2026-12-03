@@ -1,10 +1,10 @@
 // ViewOrderDetails.jsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
-import { useEffect, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -24,7 +24,7 @@ import { moderateScale, normalizeFont, scale } from "./Responsive";
 
 const { width, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const placeholderImage = "https://via.placeholder.com/200";
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // Simple star row (read-only)
 const StarRow = ({ value = 0, size = 16 }) => {
@@ -205,11 +205,23 @@ const normalizeOrder = (raw = {}) => {
 };
 
 const ViewOrderDetails = () => {
-  const params = useLocalSearchParams();
+  const { order: orderParam, orderId, id } = useLocalSearchParams();
   const router = useRouter();
 
-  const paramOrder = route.params?.order ?? null;
-  const paramOrderId = route.params?.orderId ?? route.params?.id ?? null;
+  const paramOrder = useMemo(() => {
+    if (typeof orderParam !== "string") return null;
+
+    try {
+      const parsed = JSON.parse(orderParam);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : null;
+    } catch {
+      return null;
+    }
+  }, [orderParam]);
+  const paramOrderId =
+    typeof orderId === "string" ? orderId : typeof id === "string" ? id : null;
 
   const [order, setOrder] = useState(
     paramOrder ? normalizeOrder(paramOrder) : null,
@@ -779,10 +791,13 @@ const ViewOrderDetails = () => {
                     style={styles.itemRow}
                     activeOpacity={0.7}
                     onPress={() =>
-                      router.push({ pathname: '/ViewOrderProduct', params: {
-                        productId: it.productId,
-                        orderId: order?.id,
-                      } })
+                      router.push({
+                        pathname: "/ViewOrderProduct",
+                        params: {
+                          productId: it.productId,
+                          orderId: order?.id,
+                        },
+                      })
                     }
                   >
                     <Image

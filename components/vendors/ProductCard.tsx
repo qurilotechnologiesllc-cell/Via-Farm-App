@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import { useRouter } from "expo-router";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -23,7 +23,7 @@ import {
 } from "react-native";
 import ProductModal from "../vendors/ProductEditModel";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const { width } = Dimensions.get("window");
 
 // --- ProductCard Component with Edit Modal ---

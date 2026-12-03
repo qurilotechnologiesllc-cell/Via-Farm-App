@@ -1,9 +1,9 @@
 // FreshVendor.js
 import { moderateScale, normalizeFont } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import ProfileCard from "../common/VendorsCard";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 const normalizeCategoryArray = (catField) => {
   if (!catField) return [];
@@ -115,9 +115,12 @@ const FreshVendor = () => {
       vendor?.id || vendor?._id || vendor?.raw?._id || vendor?.raw?.id;
     if (!vendorId) return;
     // ensure it's a string
-    router.push({ pathname: '/VendorsDetails', params: {
-      vendorId: String(vendorId }),
-      vendor,
+    router.push({
+      pathname: "/VendorsDetails",
+      params: {
+        vendorId: String(vendorId),
+        vendor,
+      },
     });
   };
 
@@ -140,7 +143,7 @@ const FreshVendor = () => {
   }
 
   const AllVendor = () => {
-    router.push({ pathname: '/VendorsSeeAll' });
+    router.push({ pathname: "/VendorsSeeAll" });
   };
 
   return (

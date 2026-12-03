@@ -32,16 +32,16 @@ The companion [Functional Specification](./FUNCTIONAL_DOCUMENTATION.md) defines 
 
 The audit inventoried all 210 tracked files and inspected every authored application/configuration family. Large generated/static files were analyzed structurally and statistically rather than pretending that generated rows are independent business logic.
 
-| Tracked area | File count | Coverage treatment |
-|---|---:|---|
-| `app/` | 74 | Every route, context, utility, and data file classified; functional paths traced |
-| `components/` | 54 | Every component classified; imports/usage and feature responsibilities traced |
-| `assets/` | 58 | Every tracked image inventoried; reference, duplication, size, and role analyzed |
-| `hooks/` | 3 | Every hook reviewed |
-| `constants/` | 1 | Theme constants reviewed |
-| `scripts/` | 1 | Reset script reviewed and risk classified |
-| Root/config/editor/contracts | 19 | Every tracked file classified below |
-| **Total** | **210** | Complete tracked-file inventory |
+| Tracked area                 | File count | Coverage treatment                                                               |
+| ---------------------------- | ---------: | -------------------------------------------------------------------------------- |
+| `app/`                       |         74 | Every route, context, utility, and data file classified; functional paths traced |
+| `components/`                |         54 | Every component classified; imports/usage and feature responsibilities traced    |
+| `assets/`                    |         58 | Every tracked image inventoried; reference, duplication, size, and role analyzed |
+| `hooks/`                     |          3 | Every hook reviewed                                                              |
+| `constants/`                 |          1 | Theme constants reviewed                                                         |
+| `scripts/`                   |          1 | Reset script reviewed and risk classified                                        |
+| Root/config/editor/contracts |         19 | Every tracked file classified below                                              |
+| **Total**                    |    **210** | Complete tracked-file inventory                                                  |
 
 Additionally inspected:
 
@@ -65,21 +65,21 @@ The backend source, admin UI, database schema, provider webhook implementation, 
 
 ## 3. Technology baseline
 
-| Concern | Current technology/design |
-|---|---|
-| Runtime | Expo SDK ~54.0.30; React Native 0.81.5; React 19.1 |
-| Language | TypeScript with strict mode, plus a small amount of JavaScript/JSX |
-| Navigation | Expo Router file-based routes; root stack, auth group, Buyer tabs, Vendor tabs |
-| Rendering | React Native; New Architecture enabled; React Compiler enabled; Hermes in generated native configuration |
-| State | React local state/effects and one Context provider |
-| Persistence | AsyncStorage, plus an inconsistently used SecureStore helper |
-| Networking | Axios and `fetch` called directly from screens/components |
-| Maps/location | `react-native-maps`, Expo Location, direct Google Places/Details/Geocoding HTTP calls |
-| Media/device | Expo Image Picker, file system imports, sharing, clipboard, linking |
-| Build | Expo Continuous Native Generation/prebuild and EAS profiles |
-| API | REST/JSON plus multipart uploads; production Render URL hard-coded |
-| Testing/CI | None present |
-| Monitoring | Console logging only; no crash, analytics, tracing, or performance SDK |
+| Concern       | Current technology/design                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| Runtime       | Expo SDK ~54.0.30; React Native 0.81.5; React 19.1                                                       |
+| Language      | TypeScript with strict mode, plus a small amount of JavaScript/JSX                                       |
+| Navigation    | Expo Router file-based routes; root stack, auth group, Buyer tabs, Vendor tabs                           |
+| Rendering     | React Native; New Architecture enabled; React Compiler enabled; Hermes in generated native configuration |
+| State         | React local state/effects and one Context provider                                                       |
+| Persistence   | AsyncStorage, plus an inconsistently used SecureStore helper                                             |
+| Networking    | Axios and `fetch` called directly from screens/components                                                |
+| Maps/location | `react-native-maps`, Expo Location, direct Google Places/Details/Geocoding HTTP calls                    |
+| Media/device  | Expo Image Picker, file system imports, sharing, clipboard, linking                                      |
+| Build         | Expo Continuous Native Generation/prebuild and EAS profiles                                              |
+| API           | REST/JSON plus multipart uploads; production Render URL hard-coded                                       |
+| Testing/CI    | None present                                                                                             |
+| Monitoring    | Console logging only; no crash, analytics, tracing, or performance SDK                                   |
 
 `package.json` sets `main` to `expo-router/entry`; root `index.js` is therefore not the active entry point.
 
@@ -163,14 +163,14 @@ flowchart TB
 
 ### 5.1 Runtime ownership today
 
-| Layer | Actual responsibility | Architectural issue |
-|---|---|---|
-| Route/screens | UI, validation, network, DTO parsing, totals, persistence, navigation | Too many concerns; very large files and duplicated behavior |
-| Components | Visual composition plus direct API mutations/fetching | “Reusable” components own business/network logic |
-| AuthContext | Session bootstrap/login/logout plus buyer/vendor location/profile operations | Oversized partial service; errors and storage are inconsistent |
-| Utilities | Routing, token helper, location normalization/static data | Located under `app/`, so Expo Router can treat non-routes as routes |
-| Backend | Authoritative remote state | Contract version/schema not bound to app |
-| Device persistence | Token/user/location/vendor selection | Split across unencrypted and secure stores; no migrations/expiry |
+| Layer              | Actual responsibility                                                        | Architectural issue                                                 |
+| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Route/screens      | UI, validation, network, DTO parsing, totals, persistence, navigation        | Too many concerns; very large files and duplicated behavior         |
+| Components         | Visual composition plus direct API mutations/fetching                        | “Reusable” components own business/network logic                    |
+| AuthContext        | Session bootstrap/login/logout plus buyer/vendor location/profile operations | Oversized partial service; errors and storage are inconsistent      |
+| Utilities          | Routing, token helper, location normalization/static data                    | Located under `app/`, so Expo Router can treat non-routes as routes |
+| Backend            | Authoritative remote state                                                   | Contract version/schema not bound to app                            |
+| Device persistence | Token/user/location/vendor selection                                         | Split across unencrypted and secure stores; no migrations/expiry    |
 
 ## 6. Component and feature topology
 
@@ -329,16 +329,16 @@ OTP login does not use the same path; it writes AsyncStorage from the screen and
 
 ### 8.2 Storage keys found
 
-| Key | Store | Purpose/status |
-|---|---|---|
-| `userToken` | AsyncStorage | Actual bearer-token source used across most calls |
-| `userData` | AsyncStorage | Cached user/role/status bootstrap source |
-| `user_token` | SecureStore | Written on password login; not read by active API/session code |
-| `buyerAddress` | AsyncStorage | Cached normalized/default buyer address |
-| `buyerLocation` | AsyncStorage | Cached selected buyer location |
-| `vendorAddress` | AsyncStorage | Cached vendor location/address |
-| `expoPushToken` | AsyncStorage | Intended push token cache; notification path incomplete |
-| `selectedVendorId_viafarm` | AsyncStorage | Cart vendor group selected for checkout |
+| Key                        | Store        | Purpose/status                                                 |
+| -------------------------- | ------------ | -------------------------------------------------------------- |
+| `userToken`                | AsyncStorage | Actual bearer-token source used across most calls              |
+| `userData`                 | AsyncStorage | Cached user/role/status bootstrap source                       |
+| `user_token`               | SecureStore  | Written on password login; not read by active API/session code |
+| `buyerAddress`             | AsyncStorage | Cached normalized/default buyer address                        |
+| `buyerLocation`            | AsyncStorage | Cached selected buyer location                                 |
+| `vendorAddress`            | AsyncStorage | Cached vendor location/address                                 |
+| `expoPushToken`            | AsyncStorage | Intended push token cache; notification path incomplete        |
+| `selectedVendorId_viafarm` | AsyncStorage | Cart vendor group selected for checkout                        |
 
 ### 8.3 Risks
 
@@ -375,14 +375,14 @@ stateDiagram-v2
 
 ### 9.1 Current state ownership
 
-| State category | Current mechanism | Effect |
-|---|---|---|
-| Session/user/location/address | AuthContext + AsyncStorage | Globally reachable but mixes concerns and remote mutations |
-| Products/vendors/categories | Screen/component state | Repeated fetches; no shared freshness or invalidation |
-| Wishlist/cart | Screen/component state, backend, some device events | Cross-screen drift and ad-hoc refresh |
-| Checkout/payment | Route state + screen effects | Remount may repeat side effects; recovery is weak |
-| Vendor orders/products/coupons | Local state + optimistic changes | Inconsistent rollback and stale dashboard/list views |
-| Language/theme | Local state/template hooks | Language nonfunctional; theme partially template-derived |
+| State category                 | Current mechanism                                   | Effect                                                     |
+| ------------------------------ | --------------------------------------------------- | ---------------------------------------------------------- |
+| Session/user/location/address  | AuthContext + AsyncStorage                          | Globally reachable but mixes concerns and remote mutations |
+| Products/vendors/categories    | Screen/component state                              | Repeated fetches; no shared freshness or invalidation      |
+| Wishlist/cart                  | Screen/component state, backend, some device events | Cross-screen drift and ad-hoc refresh                      |
+| Checkout/payment               | Route state + screen effects                        | Remount may repeat side effects; recovery is weak          |
+| Vendor orders/products/coupons | Local state + optimistic changes                    | Inconsistent rollback and stale dashboard/list views       |
+| Language/theme                 | Local state/template hooks                          | Language nonfunctional; theme partially template-derived   |
 
 No Redux or Redux-Saga exists. `global.tldr` is an unrelated conceptual sketch and must not be used as the architecture diagram.
 
@@ -399,7 +399,7 @@ No Redux or Redux-Saga exists. `global.tldr` is an unrelated conceptual sketch a
 
 ### 10.1 Current request path
 
-The production URL `https://vi-farm-backend.onrender.com` appears 77 times across 73 application/component files. Axios and `fetch` are mixed; nearly every file independently:
+The production URL `https://api.viafarm.in` appears 77 times across 73 application/component files. Axios and `fetch` are mixed; nearly every file independently:
 
 1. Reads `userToken` from AsyncStorage.
 2. Builds an authorization header.
@@ -412,17 +412,17 @@ Only product create/edit define local axios instances; there is no global base U
 
 ### 10.2 Observed API domains
 
-| Domain | Representative mobile capabilities |
-|---|---|
-| Auth | Signup/OTP/profile/password/login/logout/forgot/reset |
-| Buyer identity | Profile, profile media, address CRUD/default, selected location |
-| Discovery/catalogue | Banners, categories/varieties, search, collections, product/vendor details |
-| Wishlist/cart | Wishlist changes, cart CRUD/quantity/vendor selection, coupon, delivery charge |
-| Checkout/orders | Quote/checkout, delivery order, pickup order, order list/detail, review |
-| Payment/donation | UPI data, status polling, donation creation/status |
-| Vendor | Dashboard/revenue/analytics, profile/location, catalogue, orders, coupons |
-| Notifications/content | Notification list/token intent; About/Terms/Privacy/support/banner content |
-| Admin dependencies | Categories, varieties, banners, approvals and CMS managed outside mobile |
+| Domain                | Representative mobile capabilities                                             |
+| --------------------- | ------------------------------------------------------------------------------ |
+| Auth                  | Signup/OTP/profile/password/login/logout/forgot/reset                          |
+| Buyer identity        | Profile, profile media, address CRUD/default, selected location                |
+| Discovery/catalogue   | Banners, categories/varieties, search, collections, product/vendor details     |
+| Wishlist/cart         | Wishlist changes, cart CRUD/quantity/vendor selection, coupon, delivery charge |
+| Checkout/orders       | Quote/checkout, delivery order, pickup order, order list/detail, review        |
+| Payment/donation      | UPI data, status polling, donation creation/status                             |
+| Vendor                | Dashboard/revenue/analytics, profile/location, catalogue, orders, coupons      |
+| Notifications/content | Notification list/token intent; About/Terms/Privacy/support/banner content     |
+| Admin dependencies    | Categories, varieties, banners, approvals and CMS managed outside mobile       |
 
 The Postman collection has 182 requests: Auth 17, Buyer 70, Vendor 29, Admin 56, Notifications 7, Reset 2, Test 1. It is broader than the mobile surface and is a reference collection, not a verified executable API specification: it has no test assertions, descriptions, saved examples, collection scripts, or declared values for 15 referenced ID variables. It repeats bearer headers in 151 requests and defaults to localhost, while mobile compiles the Render production URL.
 
@@ -779,28 +779,28 @@ Native folders are disposable outputs. Any required native change must be expres
 
 ### 15.2 App identity and native drift
 
-| Surface | Identity/config observed |
-|---|---|
-| Active `app.json` Android package | `com.viafarm.android` |
-| Active `app.json` iOS bundle ID | `com.viafarm.android` (unusual Android-named iOS ID) |
-| Local generated Gradle | `com.viafarm.android` |
-| Local generated Xcode | `com.devsanjaychauhan.viafarm` |
-| Existing generated debug APK metadata | `com.devsanjaychauhan.viafarm` |
-| Deep-link scheme | `viafarm` |
-| Orientation source config | Portrait |
-| Architecture | New Architecture enabled |
+| Surface                               | Identity/config observed                             |
+| ------------------------------------- | ---------------------------------------------------- |
+| Active `app.json` Android package     | `com.viafarm.android`                                |
+| Active `app.json` iOS bundle ID       | `com.viafarm.android` (unusual Android-named iOS ID) |
+| Local generated Gradle                | `com.viafarm.android`                                |
+| Local generated Xcode                 | `com.devsanjaychauhan.viafarm`                       |
+| Existing generated debug APK metadata | `com.devsanjaychauhan.viafarm`                       |
+| Deep-link scheme                      | `viafarm`                                            |
+| Orientation source config             | Portrait                                             |
+| Architecture                          | New Architecture enabled                             |
 
 Local native outputs are stale/drifted. Old URL schemes, pods, package IDs, orientation entries, test-target references, and notification artifacts must not be trusted. Perform a clean prebuild in CI after identity decisions and validate resulting manifests.
 
 ### 15.3 EAS profile matrix
 
-| Profile | Intended use | Current artifact/distribution | Concerns |
-|---|---|---|---|
-| `development` | Developer build | Internal Android APK, iOS simulator; dev client flag | `expo-dev-client` absent |
-| `preview` | Internal QA | Internal/default | Environment/channel not declared |
-| `production` | Store | Android AAB; iOS store | Builder image set to mutable `latest`; no submit profile |
-| `production-testing` | Release-mode internal test | Android release APK; mixed iOS store override | Distribution intent inconsistent |
-| `production-apk` | Sideloadable release | Android APK | No auto-increment |
+| Profile              | Intended use               | Current artifact/distribution                        | Concerns                                                 |
+| -------------------- | -------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| `development`        | Developer build            | Internal Android APK, iOS simulator; dev client flag | `expo-dev-client` absent                                 |
+| `preview`            | Internal QA                | Internal/default                                     | Environment/channel not declared                         |
+| `production`         | Store                      | Android AAB; iOS store                               | Builder image set to mutable `latest`; no submit profile |
+| `production-testing` | Release-mode internal test | Android release APK; mixed iOS store override        | Distribution intent inconsistent                         |
+| `production-apk`     | Sideloadable release       | Android APK                                          | No auto-increment                                        |
 
 There is no explicit environment matrix, EAS update/release channel, Node/npm pin, build-image pin across profiles, submit profile, artifact policy, or automated promotion model. Generated Expo Updates is disabled.
 
@@ -835,25 +835,25 @@ Use `android.blockedPermissions`/plugin configuration and iOS purpose strings to
 
 #### Complete declared dependency inventory
 
-| Category | Packages declared in the current manifest |
-|---|---|
-| Core runtime/web | `expo`, `react`, `react-dom`, `react-native`, `react-native-web` |
-| Routing/navigation | `expo-router`, `expo-linking`, `@react-navigation/native`, `@react-navigation/bottom-tabs`, `@react-navigation/elements`, `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler` |
-| State/persistence | `@react-native-async-storage/async-storage`, `expo-secure-store` |
-| Networking | `axios` |
-| Maps/location/date/input | `react-native-maps`, `expo-location`, `@react-native-community/datetimepicker`, `@react-native-picker/picker`, `expo-checkbox` |
-| Device/media/system | `expo-clipboard`, `@react-native-clipboard/clipboard`, `expo-device`, `expo-font`, `expo-haptics`, `expo-image`, `expo-image-picker`, `expo-sharing`, `expo-splash-screen`, `expo-status-bar`, `expo-symbols`, `expo-system-ui`, `expo-web-browser`, `@expo/vector-icons` |
-| Animation/graphics/presentation | `react-native-reanimated`, `react-native-worklets`, `react-native-svg`, `react-native-qrcode-svg`, `expo-linear-gradient`, `@shopify/react-native-skia`, `react-native-gifted-charts`, `victory-native`, `react-native-markdown-display`, `pretty-format` |
-| Development | `typescript`, `@types/react`, `eslint`, `eslint-config-expo`, `@expo/ngrok`, `react-native-svg-transformer` |
+| Category                        | Packages declared in the current manifest                                                                                                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core runtime/web                | `expo`, `react`, `react-dom`, `react-native`, `react-native-web`                                                                                                                                                                                                          |
+| Routing/navigation              | `expo-router`, `expo-linking`, `@react-navigation/native`, `@react-navigation/bottom-tabs`, `@react-navigation/elements`, `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler`                                                        |
+| State/persistence               | `@react-native-async-storage/async-storage`, `expo-secure-store`                                                                                                                                                                                                          |
+| Networking                      | `axios`                                                                                                                                                                                                                                                                   |
+| Maps/location/date/input        | `react-native-maps`, `expo-location`, `@react-native-community/datetimepicker`, `@react-native-picker/picker`, `expo-checkbox`                                                                                                                                            |
+| Device/media/system             | `expo-clipboard`, `@react-native-clipboard/clipboard`, `expo-device`, `expo-font`, `expo-haptics`, `expo-image`, `expo-image-picker`, `expo-sharing`, `expo-splash-screen`, `expo-status-bar`, `expo-symbols`, `expo-system-ui`, `expo-web-browser`, `@expo/vector-icons` |
+| Animation/graphics/presentation | `react-native-reanimated`, `react-native-worklets`, `react-native-svg`, `react-native-qrcode-svg`, `expo-linear-gradient`, `@shopify/react-native-skia`, `react-native-gifted-charts`, `victory-native`, `react-native-markdown-display`, `pretty-format`                 |
+| Development                     | `typescript`, `@types/react`, `eslint`, `eslint-config-expo`, `@expo/ngrok`, `react-native-svg-transformer`                                                                                                                                                               |
 
-| Manifest script | Command | Architectural use/gap |
-|---|---|---|
-| `start` | `expo start` | Local Metro/Expo development |
-| `android` | `expo run:android` | Local prebuild/native Android run |
-| `ios` | `expo run:ios` | Local prebuild/native iOS run |
-| `web` | `expo start --web` | Web development entry; product support is not documented |
-| `lint` | `expo lint` | Intended lint gate; audit run was blocked by offline missing native resolver binding |
-| `reset-project` | `node ./scripts/reset-project.js` | Dangerous starter reset; should not be part of normal ViaFarm workflow |
+| Manifest script | Command                           | Architectural use/gap                                                                |
+| --------------- | --------------------------------- | ------------------------------------------------------------------------------------ |
+| `start`         | `expo start`                      | Local Metro/Expo development                                                         |
+| `android`       | `expo run:android`                | Local prebuild/native Android run                                                    |
+| `ios`           | `expo run:ios`                    | Local prebuild/native iOS run                                                        |
+| `web`           | `expo start --web`                | Web development entry; product support is not documented                             |
+| `lint`          | `expo lint`                       | Intended lint gate; audit run was blocked by offline missing native resolver binding |
+| `reset-project` | `node ./scripts/reset-project.js` | Dangerous starter reset; should not be part of normal ViaFarm workflow               |
 
 There is no manifest script for type checking, tests, coverage, E2E, production build, submission, or a consolidated release check.
 
@@ -881,22 +881,22 @@ Target asset pipeline: source-of-truth design exports → naming/license manifes
 
 ## 18. Security and privacy threat summary
 
-| Priority | Threat/finding | Boundary/impact | Required control |
-|---|---|---|---|
-| Critical | Prefilled mobile/password and OTP alerts | Account secrets exposed in release UI | Remove; rotate; backend OTP never returned |
-| Critical | Manual/local payment success | Financial/order integrity | Backend-verified terminal state only |
-| Critical | Bearer sent to candidate/backend-returned absolute URLs | Token exfiltration | Same-origin URL construction and endpoint allow-list |
-| Critical | Current source fails type/build gate | Undefined runtime/release safety | Restore compiler/linter gates |
-| High | Token in AsyncStorage plus stale SecureStore copy | Session theft/inconsistency | One secure credential store and migrations |
-| High | Password/PII/key-bearing URL logs | Secret/privacy leakage | Redacted structured logger and production stripping |
-| High | No route-group role guards | Opposite-role UI can mount | Guard every protected layout; backend ownership remains mandatory |
-| High | Guessed mutation endpoints/retries | Duplicate/corrupt side effects | Canonical API and idempotency |
-| High | Hard-coded production URL/no environment boundary | Test data can hit production | Validated dev/stage/prod config |
-| High | Broad permissions and backup enabled | Excess device/data access | Least privilege and secure-store posture |
-| High | Google keys potentially unrestricted | Quota/billing misuse | App/API restrictions, quotas, monitoring, rotation |
-| High | Cached role/status trusted | Revoked/suspended access UX | Bootstrap/foreground server validation |
-| Medium | No integrity/attestation/pinning strategy | Tampered clients/traffic | Risk-based platform integrity; TLS controls; backend trust model |
-| Medium | No privacy data inventory | Store/legal mismatch | Data map, retention/deletion, declarations and policy alignment |
+| Priority | Threat/finding                                          | Boundary/impact                       | Required control                                                  |
+| -------- | ------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------- |
+| Critical | Prefilled mobile/password and OTP alerts                | Account secrets exposed in release UI | Remove; rotate; backend OTP never returned                        |
+| Critical | Manual/local payment success                            | Financial/order integrity             | Backend-verified terminal state only                              |
+| Critical | Bearer sent to candidate/backend-returned absolute URLs | Token exfiltration                    | Same-origin URL construction and endpoint allow-list              |
+| Critical | Current source fails type/build gate                    | Undefined runtime/release safety      | Restore compiler/linter gates                                     |
+| High     | Token in AsyncStorage plus stale SecureStore copy       | Session theft/inconsistency           | One secure credential store and migrations                        |
+| High     | Password/PII/key-bearing URL logs                       | Secret/privacy leakage                | Redacted structured logger and production stripping               |
+| High     | No route-group role guards                              | Opposite-role UI can mount            | Guard every protected layout; backend ownership remains mandatory |
+| High     | Guessed mutation endpoints/retries                      | Duplicate/corrupt side effects        | Canonical API and idempotency                                     |
+| High     | Hard-coded production URL/no environment boundary       | Test data can hit production          | Validated dev/stage/prod config                                   |
+| High     | Broad permissions and backup enabled                    | Excess device/data access             | Least privilege and secure-store posture                          |
+| High     | Google keys potentially unrestricted                    | Quota/billing misuse                  | App/API restrictions, quotas, monitoring, rotation                |
+| High     | Cached role/status trusted                              | Revoked/suspended access UX           | Bootstrap/foreground server validation                            |
+| Medium   | No integrity/attestation/pinning strategy               | Tampered clients/traffic              | Risk-based platform integrity; TLS controls; backend trust model  |
+| Medium   | No privacy data inventory                               | Store/legal mismatch                  | Data map, retention/deletion, declarations and policy alignment   |
 
 Security controls must not rely on obscuring values inside a mobile bundle. Backend authorization, ownership, validation, rate limits, replay protection, idempotency, payment verification, and audit records are essential.
 
@@ -1034,20 +1034,20 @@ flowchart TD
 
 ## 22. Architecture decisions recommended
 
-| ADR | Decision | Rationale |
-|---|---|---|
-| ADR-001 | Continue Expo managed/CNG; native outputs are disposable | Matches `.gitignore` and EAS; prevents undocumented drift |
-| ADR-002 | One role-aware binary, guarded at route groups | Current product model; safeguards direct/deep-link navigation |
-| ADR-003 | One secure session authority | Removes AsyncStorage/SecureStore split and enables coordinated expiry/logout |
-| ADR-004 | One environment-aware typed HTTP client | Eliminates 73 URL copies and inconsistent auth/error/retry behavior |
-| ADR-005 | Contract-first REST with runtime schemas | Prevents fallback-shape/endpoint guessing and enables consumer tests |
-| ADR-006 | Query cache for server state; local state for UI | Gives freshness/invalidation without unnecessary global client state |
-| ADR-007 | Backend-authoritative quote/order/payment with idempotency | Required for financial and transaction integrity |
-| ADR-008 | Separate payment and fulfilment state machines | Prevents labels such as Paid=Delivered |
-| ADR-009 | Canonical typed notification payload/deep-link registry | Makes push and in-app navigation testable |
-| ADR-010 | Versioned generated location dataset or indexed service | Establishes provenance, validation, size/update control |
-| ADR-011 | Environment-specific identifiers, credentials, and backend | Prevents QA/dev from affecting production and simplifies promotion |
-| ADR-012 | Static, contract, integration, device E2E gates before release | Current code has no automated safety net |
+| ADR     | Decision                                                       | Rationale                                                                    |
+| ------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| ADR-001 | Continue Expo managed/CNG; native outputs are disposable       | Matches `.gitignore` and EAS; prevents undocumented drift                    |
+| ADR-002 | One role-aware binary, guarded at route groups                 | Current product model; safeguards direct/deep-link navigation                |
+| ADR-003 | One secure session authority                                   | Removes AsyncStorage/SecureStore split and enables coordinated expiry/logout |
+| ADR-004 | One environment-aware typed HTTP client                        | Eliminates 73 URL copies and inconsistent auth/error/retry behavior          |
+| ADR-005 | Contract-first REST with runtime schemas                       | Prevents fallback-shape/endpoint guessing and enables consumer tests         |
+| ADR-006 | Query cache for server state; local state for UI               | Gives freshness/invalidation without unnecessary global client state         |
+| ADR-007 | Backend-authoritative quote/order/payment with idempotency     | Required for financial and transaction integrity                             |
+| ADR-008 | Separate payment and fulfilment state machines                 | Prevents labels such as Paid=Delivered                                       |
+| ADR-009 | Canonical typed notification payload/deep-link registry        | Makes push and in-app navigation testable                                    |
+| ADR-010 | Versioned generated location dataset or indexed service        | Establishes provenance, validation, size/update control                      |
+| ADR-011 | Environment-specific identifiers, credentials, and backend     | Prevents QA/dev from affecting production and simplifies promotion           |
+| ADR-012 | Static, contract, integration, device E2E gates before release | Current code has no automated safety net                                     |
 
 ## 23. Risk-ranked remediation roadmap
 
@@ -1090,90 +1090,90 @@ This appendix explicitly accounts for every tracked file family. The functional 
 
 ### 24.1 Root, configuration, contracts, and editor files (19)
 
-| File | Role | Classification/action |
-|---|---|---|
-| `.cursor/mcp.json` | Local RadonAI/MCP editor endpoint and nonce | Developer-local configuration; do not treat as app runtime; review before sharing |
-| `.gitignore` | Ignore policy | Establishes native/CNG and generated-output treatment; broaden environment-file protection |
-| `.vscode/extensions.json` | Expo editor recommendation | Developer tooling |
-| `.vscode/settings.json` | Save/code-action settings | Developer tooling |
-| `README.md` | Repository guide | Untouched Expo starter; replace with ViaFarm setup/operations guide |
-| `ViaFarm.postman_collection.json` | 182-request backend reference | Broad but untested/under-documented; convert to versioned OpenAPI/contract tests |
-| `api.md` | Buyer/vendor location notes | Useful GeoJSON/radius reference; incomplete and partly inconsistent |
-| `app.json` | Expo application source config | Identity, scheme, plugins, permissions, Maps key; authoritative for CNG |
-| `eas.json` | Build profiles | Development/preview/production variants; needs pinned environments/promotion |
-| `eslint.config.js` | Expo ESLint flat config | Static-analysis source; current run blocked by missing offline binding |
-| `global.tldr` | Redux/Saga conceptual drawing | User-added scratch; not current ViaFarm architecture |
-| `google-services.json` | Android Firebase client config | Tracked but not wired by active Expo config; validate/restrict or remove intentionally |
-| `index.js` | Legacy Expo entry importing missing `./App` | Inactive because package main is Expo Router; remove after confirmation |
-| `package-lock.json` | Current dependency lock | Authoritative reproducible dependency graph |
-| `package-lock.json.bak` | Old dependency lock | Historical ambiguity; archive outside source or remove after confirmation |
-| `package.json` | Scripts/dependencies/Router entry | Runtime source of truth |
-| `package.json.bak` | Old dependency manifest | Historical; includes obsolete notification dependencies |
-| `pincodes.csv` | Raw-ish India pincode data | Unused runtime input; needs provenance/generator/dedup/versioning |
-| `tsconfig.json` | Strict TypeScript/Expo config | Intended compiler gate; current source does not satisfy it |
+| File                              | Role                                        | Classification/action                                                                      |
+| --------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `.cursor/mcp.json`                | Local RadonAI/MCP editor endpoint and nonce | Developer-local configuration; do not treat as app runtime; review before sharing          |
+| `.gitignore`                      | Ignore policy                               | Establishes native/CNG and generated-output treatment; broaden environment-file protection |
+| `.vscode/extensions.json`         | Expo editor recommendation                  | Developer tooling                                                                          |
+| `.vscode/settings.json`           | Save/code-action settings                   | Developer tooling                                                                          |
+| `README.md`                       | Repository guide                            | Untouched Expo starter; replace with ViaFarm setup/operations guide                        |
+| `ViaFarm.postman_collection.json` | 182-request backend reference               | Broad but untested/under-documented; convert to versioned OpenAPI/contract tests           |
+| `api.md`                          | Buyer/vendor location notes                 | Useful GeoJSON/radius reference; incomplete and partly inconsistent                        |
+| `app.json`                        | Expo application source config              | Identity, scheme, plugins, permissions, Maps key; authoritative for CNG                    |
+| `eas.json`                        | Build profiles                              | Development/preview/production variants; needs pinned environments/promotion               |
+| `eslint.config.js`                | Expo ESLint flat config                     | Static-analysis source; current run blocked by missing offline binding                     |
+| `global.tldr`                     | Redux/Saga conceptual drawing               | User-added scratch; not current ViaFarm architecture                                       |
+| `google-services.json`            | Android Firebase client config              | Tracked but not wired by active Expo config; validate/restrict or remove intentionally     |
+| `index.js`                        | Legacy Expo entry importing missing `./App` | Inactive because package main is Expo Router; remove after confirmation                    |
+| `package-lock.json`               | Current dependency lock                     | Authoritative reproducible dependency graph                                                |
+| `package-lock.json.bak`           | Old dependency lock                         | Historical ambiguity; archive outside source or remove after confirmation                  |
+| `package.json`                    | Scripts/dependencies/Router entry           | Runtime source of truth                                                                    |
+| `package.json.bak`                | Old dependency manifest                     | Historical; includes obsolete notification dependencies                                    |
+| `pincodes.csv`                    | Raw-ish India pincode data                  | Unused runtime input; needs provenance/generator/dedup/versioning                          |
+| `tsconfig.json`                   | Strict TypeScript/Expo config               | Intended compiler gate; current source does not satisfy it                                 |
 
 ### 24.2 `app/` route and infrastructure inventory (74)
 
-| Group | Files | Architectural role/status |
-|---|---|---|
-| Root/runtime | `_layout.tsx`, `index.tsx` | Root provider/stack and role/status redirect |
-| Authentication | `(auth)/_layout.tsx`, `login.tsx`, `loginWithOtp.tsx`, `VerifyOtpWithLogin.js`, `register.tsx`, `register-otp.tsx`, `setPassword.tsx`, `profile.tsx`, `forget-password.tsx`, `forgetOtpVerify.tsx`, `setPasswordAfterForget.tsx`, `userProfile.tsx` | Auth/onboarding; OTP screen bypasses Context; `userProfile` dormant/commented |
-| Buyer tabs | `(tabs)/_layout.tsx`, `(tabs)/index.tsx`, `(tabs)/category.tsx`, `(tabs)/map.tsx`, `(tabs)/myCard.tsx` | Buyer navigation/home/category/map/cart |
-| Vendor tabs | `(vendors)/_layout.tsx`, `(vendors)/index.tsx`, `(vendors)/orders.tsx`, `(vendors)/products.tsx`, `(vendors)/vendorprofile.tsx` | Vendor navigation/dashboard/orders/catalog/profile |
-| Discovery/listings | `AllCategory.tsx`, `CategoryVIewAllProduct.tsx`, `LocalBestView.tsx`, `ProductVeriety.tsx`, `SearchPage.tsx`, `ViewAllAroundIndia.tsx`, `ViewAllFressPop.tsx`, `ViewAllFruits.tsx`, `ViewAllVegetables.tsx`, `ViewAllSeeds.tsx`, `ViewAllPlants.tsx`, `ViewAllHandicrafts.tsx` | Buyer collection/search variants; extensive duplicated network/card logic and filename spelling drift |
-| Product/vendor/review | `ViewProduct.tsx`, `ViewOrderProduct.tsx`, `VendorViewProduct.tsx`, `VendorsDetails.tsx`, `VendorsSeeAll.tsx`, `VendorProfileView.tsx`, `SeeAllReview.tsx`, `wishlist.tsx` | Detail/discovery/wishlist; order product is live-product duplicate rather than snapshot |
-| Cart/checkout/payment | `OnlyRoutingCart.tsx`, `ReviewOrder.tsx`, `Payment.tsx`, `PickupOnlinePayment.tsx`, `Donate.tsx` | Cart wrapper, order quote, UPI/pickup/donation; transaction-integrity hotspots |
-| Orders/notifications | `MyOrder.tsx`, `ViewOrderDetails.tsx`, `Notification.tsx` | Buyer orders/reviews and notification list/dead CTA |
-| Address/profile | `AddNewAddress.tsx`, `aditAddress.tsx`, root `profile.tsx` | Buyer address CRUD/profile; edit model and spelling inconsistent |
-| Vendor secondary | `MyCoupons.tsx`, `MyRecentlyAllProduct.tsx` | Coupon CRUD and complete recent catalogue |
-| Vendor gates | `vendor-pending.tsx`, `vendor-rejected.tsx` | Approval-state routes |
-| Content/settings | `AboutUs.tsx`, `CustomerSupport.tsx`, `Language.tsx`, `Privacy&Policy.tsx`, `RateUs.tsx`, `Terms&Condition.tsx` | CMS/legal and unfinished/placeholder settings/support |
-| Route-polluting infrastructure | `Responsive.tsx`, `context/AuthContext.tsx`, `utility/Storage.tsx`, `utility/authRouting.ts`, `utility/notifications.tsx`, `utils/indiaLocationOptions.ts`, `utils/locationAddress.ts` | Move outside `app/`; notification file fully commented; generated location data oversized |
-| Dormant/starter root routes | `register.tsx`, `modal.tsx` | Root register fully commented; modal is Expo starter |
+| Group                          | Files                                                                                                                                                                                                                                                                          | Architectural role/status                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Root/runtime                   | `_layout.tsx`, `index.tsx`                                                                                                                                                                                                                                                     | Root provider/stack and role/status redirect                                                          |
+| Authentication                 | `(auth)/_layout.tsx`, `login.tsx`, `loginWithOtp.tsx`, `VerifyOtpWithLogin.js`, `register.tsx`, `register-otp.tsx`, `setPassword.tsx`, `profile.tsx`, `forget-password.tsx`, `forgetOtpVerify.tsx`, `setPasswordAfterForget.tsx`, `userProfile.tsx`                            | Auth/onboarding; OTP screen bypasses Context; `userProfile` dormant/commented                         |
+| Buyer tabs                     | `(tabs)/_layout.tsx`, `(tabs)/index.tsx`, `(tabs)/category.tsx`, `(tabs)/map.tsx`, `(tabs)/myCard.tsx`                                                                                                                                                                         | Buyer navigation/home/category/map/cart                                                               |
+| Vendor tabs                    | `(vendors)/_layout.tsx`, `(vendors)/index.tsx`, `(vendors)/orders.tsx`, `(vendors)/products.tsx`, `(vendors)/vendorprofile.tsx`                                                                                                                                                | Vendor navigation/dashboard/orders/catalog/profile                                                    |
+| Discovery/listings             | `AllCategory.tsx`, `CategoryVIewAllProduct.tsx`, `LocalBestView.tsx`, `ProductVeriety.tsx`, `SearchPage.tsx`, `ViewAllAroundIndia.tsx`, `ViewAllFressPop.tsx`, `ViewAllFruits.tsx`, `ViewAllVegetables.tsx`, `ViewAllSeeds.tsx`, `ViewAllPlants.tsx`, `ViewAllHandicrafts.tsx` | Buyer collection/search variants; extensive duplicated network/card logic and filename spelling drift |
+| Product/vendor/review          | `ViewProduct.tsx`, `ViewOrderProduct.tsx`, `VendorViewProduct.tsx`, `VendorsDetails.tsx`, `VendorsSeeAll.tsx`, `VendorProfileView.tsx`, `SeeAllReview.tsx`, `wishlist.tsx`                                                                                                     | Detail/discovery/wishlist; order product is live-product duplicate rather than snapshot               |
+| Cart/checkout/payment          | `OnlyRoutingCart.tsx`, `ReviewOrder.tsx`, `Payment.tsx`, `PickupOnlinePayment.tsx`, `Donate.tsx`                                                                                                                                                                               | Cart wrapper, order quote, UPI/pickup/donation; transaction-integrity hotspots                        |
+| Orders/notifications           | `MyOrder.tsx`, `ViewOrderDetails.tsx`, `Notification.tsx`                                                                                                                                                                                                                      | Buyer orders/reviews and notification list/dead CTA                                                   |
+| Address/profile                | `AddNewAddress.tsx`, `aditAddress.tsx`, root `profile.tsx`                                                                                                                                                                                                                     | Buyer address CRUD/profile; edit model and spelling inconsistent                                      |
+| Vendor secondary               | `MyCoupons.tsx`, `MyRecentlyAllProduct.tsx`                                                                                                                                                                                                                                    | Coupon CRUD and complete recent catalogue                                                             |
+| Vendor gates                   | `vendor-pending.tsx`, `vendor-rejected.tsx`                                                                                                                                                                                                                                    | Approval-state routes                                                                                 |
+| Content/settings               | `AboutUs.tsx`, `CustomerSupport.tsx`, `Language.tsx`, `Privacy&Policy.tsx`, `RateUs.tsx`, `Terms&Condition.tsx`                                                                                                                                                                | CMS/legal and unfinished/placeholder settings/support                                                 |
+| Route-polluting infrastructure | `Responsive.tsx`, `context/AuthContext.tsx`, `utility/Storage.tsx`, `utility/authRouting.ts`, `utility/notifications.tsx`, `utils/indiaLocationOptions.ts`, `utils/locationAddress.ts`                                                                                         | Move outside `app/`; notification file fully commented; generated location data oversized             |
+| Dormant/starter root routes    | `register.tsx`, `modal.tsx`                                                                                                                                                                                                                                                    | Root register fully commented; modal is Expo starter                                                  |
 
 ### 24.3 `components/` inventory (54)
 
-| Group | Files | Architectural role/status |
-|---|---|---|
-| Category modules | `allCategory/AllCategory.tsx`, `Fruits.tsx`, `Vegetables.tsx`, `Seeds.tsx`, `Plants.tsx`, `Handicrafts.tsx` | Category sections; several actions target nonexistent route names |
-| Common location | `common/LocationPickerFields.tsx`, `common/DeliveryRadiusSelector.tsx` | Shared India address and radius UI; dataset/range contract issues |
-| Common commerce | `common/BannerCard.tsx`, `FreshVendor.tsx`, `LocalVendor.tsx`, `ProductCard.tsx`, `PromCard.tsx`, `VendorsCard.tsx`, `card.tsx`, `navbar.tsx`, `topRatingCard.tsx` | Buyer banners/cards/vendors/search/location; navbar oversized; top rating appears dormant |
-| Common profile | `common/ProfileHeader.tsx` | Appears dormant/unreferenced |
-| Buyer dashboard | `dashboard/AllAroundIndia/AllAroundIndia.tsx`, `HeartIcon.jsx`, `category/CategoryHeading.tsx`, `category/categoryCard.tsx`, `connactNow/CannactNow.tsx`, `exploreNow/ExploreNow.tsx`, `fressPopular/fressPopular.tsx`, `getNow/bannerGet.tsx`, `local-best/LocalBest.tsx`, `smartPicks/SmartPicks.tsx`, `vendorsNearYou/VendorsNearYou.tsx` | Home modules; each owns fetch/normalization and often cart/wishlist behavior; several misspellings/dormant items |
-| Cart/product detail | `myCard/AddToCard.tsx`, `RatingCardAlso.tsx`, `RelatedProduct.tsx`, `SuggestionCard.tsx` | Main cart/checkout entry and recommendations; RatingCardAlso appears dormant |
-| Vendor dashboard/orders | `vendors/Header.tsx`, `Revenue.tsx`, `chart.tsx`, `TodayOrder.tsx`, `OrderAllVendors.tsx`, `OrderCard.tsx`, `filter/OrderFilter.tsx` | Vendor header/location, summaries, charts, order lists/transitions |
-| Vendor catalogue | `vendors/AddProduct.tsx`, `MyRecentListing.tsx`, `ProductCard.tsx`, `ProductEditModel.tsx`, `filter/ProductFilter.tsx` | Product CRUD/filter; standalone filter appears superseded by an inline version |
-| Expo/theme primitives | `external-link.tsx`, `haptic-tab.tsx`, `hello-wave.tsx`, `parallax-scroll-view.tsx`, `themed-text.tsx`, `themed-view.tsx`, `ui/collapsible.tsx`, `ui/icon-symbol.tsx`, `ui/icon-symbol.ios.tsx` | Mostly template/platform primitives; some remain in starter modal/layout, not domain architecture |
+| Group                   | Files                                                                                                                                                                                                                                                                                                                                        | Architectural role/status                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Category modules        | `allCategory/AllCategory.tsx`, `Fruits.tsx`, `Vegetables.tsx`, `Seeds.tsx`, `Plants.tsx`, `Handicrafts.tsx`                                                                                                                                                                                                                                  | Category sections; several actions target nonexistent route names                                                |
+| Common location         | `common/LocationPickerFields.tsx`, `common/DeliveryRadiusSelector.tsx`                                                                                                                                                                                                                                                                       | Shared India address and radius UI; dataset/range contract issues                                                |
+| Common commerce         | `common/BannerCard.tsx`, `FreshVendor.tsx`, `LocalVendor.tsx`, `ProductCard.tsx`, `PromCard.tsx`, `VendorsCard.tsx`, `card.tsx`, `navbar.tsx`, `topRatingCard.tsx`                                                                                                                                                                           | Buyer banners/cards/vendors/search/location; navbar oversized; top rating appears dormant                        |
+| Common profile          | `common/ProfileHeader.tsx`                                                                                                                                                                                                                                                                                                                   | Appears dormant/unreferenced                                                                                     |
+| Buyer dashboard         | `dashboard/AllAroundIndia/AllAroundIndia.tsx`, `HeartIcon.jsx`, `category/CategoryHeading.tsx`, `category/categoryCard.tsx`, `connactNow/CannactNow.tsx`, `exploreNow/ExploreNow.tsx`, `fressPopular/fressPopular.tsx`, `getNow/bannerGet.tsx`, `local-best/LocalBest.tsx`, `smartPicks/SmartPicks.tsx`, `vendorsNearYou/VendorsNearYou.tsx` | Home modules; each owns fetch/normalization and often cart/wishlist behavior; several misspellings/dormant items |
+| Cart/product detail     | `myCard/AddToCard.tsx`, `RatingCardAlso.tsx`, `RelatedProduct.tsx`, `SuggestionCard.tsx`                                                                                                                                                                                                                                                     | Main cart/checkout entry and recommendations; RatingCardAlso appears dormant                                     |
+| Vendor dashboard/orders | `vendors/Header.tsx`, `Revenue.tsx`, `chart.tsx`, `TodayOrder.tsx`, `OrderAllVendors.tsx`, `OrderCard.tsx`, `filter/OrderFilter.tsx`                                                                                                                                                                                                         | Vendor header/location, summaries, charts, order lists/transitions                                               |
+| Vendor catalogue        | `vendors/AddProduct.tsx`, `MyRecentListing.tsx`, `ProductCard.tsx`, `ProductEditModel.tsx`, `filter/ProductFilter.tsx`                                                                                                                                                                                                                       | Product CRUD/filter; standalone filter appears superseded by an inline version                                   |
+| Expo/theme primitives   | `external-link.tsx`, `haptic-tab.tsx`, `hello-wave.tsx`, `parallax-scroll-view.tsx`, `themed-text.tsx`, `themed-view.tsx`, `ui/collapsible.tsx`, `ui/icon-symbol.tsx`, `ui/icon-symbol.ios.tsx`                                                                                                                                              | Mostly template/platform primitives; some remain in starter modal/layout, not domain architecture                |
 
 ### 24.4 Hooks, constants, and script (5)
 
-| File | Role/status |
-|---|---|
-| `hooks/use-color-scheme.ts` | Native theme scheme helper |
-| `hooks/use-color-scheme.web.ts` | Platform-resolved web variant |
-| `hooks/use-theme-color.ts` | Theme color selection helper |
-| `constants/theme.ts` | Template theme colors/fonts/constants |
-| `scripts/reset-project.js` | Destructive starter reset/move script; never run casually on ViaFarm |
+| File                            | Role/status                                                          |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `hooks/use-color-scheme.ts`     | Native theme scheme helper                                           |
+| `hooks/use-color-scheme.web.ts` | Platform-resolved web variant                                        |
+| `hooks/use-theme-color.ts`      | Theme color selection helper                                         |
+| `constants/theme.ts`            | Template theme colors/fonts/constants                                |
+| `scripts/reset-project.js`      | Destructive starter reset/move script; never run casually on ViaFarm |
 
 ### 24.5 Asset inventory (58)
 
-| Family | Files accounted for |
-|---|---|
-| Expo/platform | `assets/images/android-icon-background.png`, `android-icon-foreground.png`, `android-icon-monochrome.png`, `favicon.png`, `icon.png`, `partial-react-logo.png`, `react-logo.png`, `react-logo@2x.png`, `react-logo@3x.png`, `splash-icon.png` |
-| ViaFarm banner/category | `assets/via-farm-img/banner.png`; `category/category.png`, `category2.png`, `category3.png` |
-| ViaFarm icons | `AddToCard.png`, `Mycard.png`, `See_All.png`, `UpArrow.png`, `bx_cart.png`, `call.png`, `cardMap.png`, `cartIcon.png`, `category.png`, `complete.png`, `confirm.png`, `deleteBtn.png`, `directionLocation.png`, `downArrow.png`, `editicon.png`, `empty.png`, `emptyProductList.png`, `emptyReview.png`, `emptyShoppingCard.jpg`, `expandArrow.png`, `filter.png`, `filterIcon.png`, `fltr.png`, `groupArrow.png`, `heart.png`, `loca.png`, `logo.png`, `mainHeartIcon.png`, `mainLocationIcon.png`, `mainWishlist.png`, `mapDirection.png`, `notification.png`, `notificationIcon.png`, `promo-code.png`, `ratingIcon.png`, `satar.png`, `search.png`, `see.png`, `shoppinCard.png`, `threeDot.png`, `updateDetails.png`, `upi.png`, `wishlist.png`, `wishlistIcon.png` under `assets/via-farm-img/icons/` |
+| Family                  | Files accounted for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Expo/platform           | `assets/images/android-icon-background.png`, `android-icon-foreground.png`, `android-icon-monochrome.png`, `favicon.png`, `icon.png`, `partial-react-logo.png`, `react-logo.png`, `react-logo@2x.png`, `react-logo@3x.png`, `splash-icon.png`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ViaFarm banner/category | `assets/via-farm-img/banner.png`; `category/category.png`, `category2.png`, `category3.png`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ViaFarm icons           | `AddToCard.png`, `Mycard.png`, `See_All.png`, `UpArrow.png`, `bx_cart.png`, `call.png`, `cardMap.png`, `cartIcon.png`, `category.png`, `complete.png`, `confirm.png`, `deleteBtn.png`, `directionLocation.png`, `downArrow.png`, `editicon.png`, `empty.png`, `emptyProductList.png`, `emptyReview.png`, `emptyShoppingCard.jpg`, `expandArrow.png`, `filter.png`, `filterIcon.png`, `fltr.png`, `groupArrow.png`, `heart.png`, `loca.png`, `logo.png`, `mainHeartIcon.png`, `mainLocationIcon.png`, `mainWishlist.png`, `mapDirection.png`, `notification.png`, `notificationIcon.png`, `promo-code.png`, `ratingIcon.png`, `satar.png`, `search.png`, `see.png`, `shoppinCard.png`, `threeDot.png`, `updateDetails.png`, `upi.png`, `wishlist.png`, `wishlistIcon.png` under `assets/via-farm-img/icons/` |
 
 The inventory accounts for all tracked images; reference status should be enforced automatically in an asset pipeline rather than manually maintained.
 
 ### 24.6 Ignored/generated folders
 
-| Folder | Treatment |
-|---|---|
-| `android/` | Generated native output; inspected for manifest/signing/identity drift; regenerate from Expo config |
-| `ios/` | Generated native output; inspected for identity/permissions/privacy/pods/entitlements drift; regenerate |
-| `.expo/` | Local Expo state/logs; ignored, machine-specific |
-| `node_modules/` | Installed third-party dependency output; governed by current manifest/lock/scans |
-| build/cache folders | Derived artifacts; reproduce in CI, never architecture source |
+| Folder              | Treatment                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `android/`          | Generated native output; inspected for manifest/signing/identity drift; regenerate from Expo config     |
+| `ios/`              | Generated native output; inspected for identity/permissions/privacy/pods/entitlements drift; regenerate |
+| `.expo/`            | Local Expo state/logs; ignored, machine-specific                                                        |
+| `node_modules/`     | Installed third-party dependency output; governed by current manifest/lock/scans                        |
+| build/cache folders | Derived artifacts; reproduce in CI, never architecture source s                                         |
 
 ## 25. Documentation maintenance and ownership
 

@@ -1,7 +1,7 @@
 import { moderateScale, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -18,7 +18,7 @@ const SCREEN_PADDING = 10;
 const ITEM_GAP = 10;
 const VISIBLE_ITEM_WIDTH = width - 2 * SCREEN_PADDING;
 
-const BASE_URL = "https://vi-farm-backend.onrender.com";
+const BASE_URL = "https://api.viafarm.in";
 const ENDPOINT =
   "/api/admin/public/manage-app/banners/placement/HomePageSlider";
 

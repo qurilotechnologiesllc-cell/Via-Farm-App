@@ -3,14 +3,13 @@ import { Tabs, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 
-import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 
 export default function TabLayout() {
-  const API_BASE = "https://vi-farm-backend.onrender.com";
+  const API_BASE = "https://api.viafarm.in";
   const [cartCount, setCartCount] = useState(0);
 
   const colorScheme = useColorScheme();
@@ -68,7 +67,6 @@ export default function TabLayout() {
         headerShown: false,
         tabBarShowLabel: true,
         tabBarItemStyle: styles.tabItem,
-        tabBarButton: HapticTab,
       }}
     >
       {/* ================= HOME ================= */}

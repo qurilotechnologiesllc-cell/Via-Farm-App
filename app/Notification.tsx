@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import { useRouter } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -35,7 +35,7 @@ const normalizeFont = (size) => {
   }
 };
 
-const BASE_URL = "https://vi-farm-backend.onrender.com";
+const BASE_URL = "https://api.viafarm.in";
 const NOTIFICATIONS_ENDPOINT = "/api/notifications";
 
 /* ---------------- NotificationCard ---------------- */

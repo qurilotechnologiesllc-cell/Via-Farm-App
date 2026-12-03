@@ -2,7 +2,7 @@
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -15,7 +15,7 @@ import {
 import OrderCard from "../vendors/OrderCard";
 import OrderFilter from "../vendors/filter/OrderFilter";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const { width, height } = Dimensions.get("window");
 
 export default function AllOrders() {

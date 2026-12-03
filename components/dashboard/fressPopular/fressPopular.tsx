@@ -1,7 +1,7 @@
 // FressPopular_responsive.jsx (FIXED)
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { useNavigation } from "expo-router";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -16,7 +16,7 @@ import {
   View,
 } from "react-native";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ---------- Responsive helpers ----------
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -198,7 +198,7 @@ const FressPopular = () => {
   };
 
   const handleLogin = () => {
-    router.push({ pathname: '/login' });
+    router.push({ pathname: "/login" });
   };
 
   const openProductDetails = (product) => {
@@ -212,10 +212,13 @@ const FressPopular = () => {
       }
 
       // Navigate to ViewProduct screen with product data
-      router.push({ pathname: '/ViewProduct', params: {
-        productId: product._id,
-        product: product,
-      } });
+      router.push({
+        pathname: "/ViewProduct",
+        params: {
+          productId: product._id,
+          product: product,
+        },
+      });
     } catch (err) {
       console.error("Navigation error:", err);
     }
@@ -231,7 +234,7 @@ const FressPopular = () => {
           </Text>
           <TouchableOpacity
             style={styles.seeButton}
-            onPress={() => router.push({ pathname: '/AllCategory' })}
+            onPress={() => router.push({ pathname: "/AllCategory" })}
           >
             <Image
               source={require("../../../assets/via-farm-img/icons/see.png")}
@@ -267,7 +270,7 @@ const FressPopular = () => {
           </Text>
           <TouchableOpacity
             style={styles.seeButton}
-            onPress={() => router.push({ pathname: '/AllCategory' })}
+            onPress={() => router.push({ pathname: "/AllCategory" })}
           >
             <Image
               source={require("../../../assets/via-farm-img/icons/see.png")}
@@ -316,7 +319,7 @@ const FressPopular = () => {
 
         <TouchableOpacity
           style={styles.seeButton}
-          onPress={() => router.push({ pathname: '/ViewAllFressPop' })}
+          onPress={() => router.push({ pathname: "/ViewAllFressPop" })}
         >
           <Text allowFontScaling={false} style={styles.link}>
             See All

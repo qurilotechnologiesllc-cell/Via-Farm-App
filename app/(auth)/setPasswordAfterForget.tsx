@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
-import React, { useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -18,9 +18,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getAuthErrorInfo } from "@/utility/authApiError";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 
-const FORGET_API_BASE = "https://vi-farm-backend.onrender.com";
+const FORGET_API_BASE = "https://api.viafarm.in";
 
 const SetPasswordAfterForget = () => {
   const [newPassword, setNewPassword] = useState("");
@@ -30,9 +31,7 @@ const SetPasswordAfterForget = () => {
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
-  const params = useLocalSearchParams();
-
-  const mobileNumber = route.params?.mobileNumber || "";
+  const { mobileNumber } = useLocalSearchParams<{ mobileNumber?: string }>();
 
   const handleSetPassword = async () => {
     if (!newPassword.trim()) {
@@ -77,7 +76,7 @@ const SetPasswordAfterForget = () => {
         Alert.alert(
           "Success",
           response.data.message || "Password reset successful!",
-          [{ text: "OK", onPress: () => router.push({ pathname: '/login' }) }],
+          [{ text: "OK", onPress: () => router.push({ pathname: "/login" }) }],
         );
       } else {
         Alert.alert(
@@ -86,11 +85,14 @@ const SetPasswordAfterForget = () => {
         );
       }
     } catch (error) {
-      console.error("Reset Password Error:", error);
-      const errorMessage =
-        error.response?.data?.message ||
-        "Something went wrong. Please try again.";
-      Alert.alert("Error", errorMessage);
+      const info = getAuthErrorInfo(
+        error,
+        "Something went wrong. Please try again.",
+      );
+      if (info.isServerError) {
+        console.error("Reset Password Error:", error);
+      }
+      Alert.alert("Error", info.message);
     } finally {
       setLoading(false);
     }

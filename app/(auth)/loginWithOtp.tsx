@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
@@ -15,9 +15,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getFetchAuthErrorMessage } from "@/utility/authApiError";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com/api/auth";
+const API_BASE = "https://api.viafarm.in/api/auth";
 
 const LoginOtp = () => {
   const [mobileNumber, setMobileNumber] = useState("");
@@ -67,7 +68,7 @@ const LoginOtp = () => {
         }
       }
 
-      if (response.ok) {
+      if (response.ok && data?.status !== "error") {
         // Extract OTP from response if available
         let otpFromResponse = "";
 
@@ -85,8 +86,11 @@ const LoginOtp = () => {
               {
                 text: "OK",
                 onPress: () => {
-                  router.push({ pathname: '/VerifyOtpWithLogin', params: {
-                    mobileNumber: mobileNumber.trim( }),
+                  router.push({
+                    pathname: "/VerifyOtpWithLogin",
+                    params: {
+                      mobileNumber: mobileNumber.trim(),
+                    },
                   });
                 },
               },
@@ -97,15 +101,21 @@ const LoginOtp = () => {
             {
               text: "OK",
               onPress: () => {
-                router.push({ pathname: '/VerifyOtpWithLogin', params: {
-                  mobileNumber: mobileNumber.trim( }),
+                router.push({
+                  pathname: "/VerifyOtpWithLogin",
+                  params: {
+                    mobileNumber: mobileNumber.trim(),
+                  },
                 });
               },
             },
           ]);
         }
       } else {
-        Alert.alert("Error", data.message || "Failed to send OTP");
+        Alert.alert(
+          "Error",
+          getFetchAuthErrorMessage(response.status, data, "Failed to send OTP"),
+        );
       }
     } catch (error) {
       console.error("Get OTP error:", error);

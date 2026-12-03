@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import Checkbox from "expo-checkbox";
 import * as ImagePicker from "expo-image-picker";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,7 +22,7 @@ import {
   View,
 } from "react-native";
 
-const API_HOST = "https://vi-farm-backend.onrender.com";
+const API_HOST = "https://api.viafarm.in";
 const CATEGORY_API = "/api/admin/manage-app/categories";
 const VARIETY_API = "/api/admin/variety";
 const ADD_PRODUCT_API = "/api/vendor/products/add";
@@ -368,400 +368,406 @@ const AddProduct = ({ refreshprops }) => {
                   <View style={styles.headerIconButton} />
                 </View>
 
-              <Text allowFontScaling={false} style={styles.smallNote}>
-                * marks important fields
-              </Text>
-
-              <Text allowFontScaling={false} style={styles.label}>
-                Product Name *
-              </Text>
-              <TextInput
-                style={styles.input}
-                value={name}
-                onChangeText={setName}
-                placeholder="e.g., Kashmiri Apples"
-                placeholderTextColor="#9ca3af"
-                returnKeyType="next"
-                editable={!loading}
-              />
-
-              <View style={styles.row}>
-                <View style={[styles.fieldHalf, styles.dropdownField]}>
-                  <Text allowFontScaling={false} style={styles.label}>
-                    Category *
-                  </Text>
-
-                  <TouchableOpacity
-                    style={[styles.input, styles.pickerInput]}
-                    onPress={() => {
-                      if (categoriesLoading) return;
-                      setIsVarietyDropdownOpen(false);
-                      setIsUnitDropdownOpen(false);
-                      setIsCategoryDropdownOpen(!isCategoryDropdownOpen);
-                    }}
-                    disabled={loading || categoriesLoading}
-                  >
-                    <Text
-                      allowFontScaling={false}
-                      style={{
-                        fontSize: normalizeFont(12),
-                        color: category ? "#000" : "#999",
-                      }}
-                    >
-                      {category || "Select Category"}
-                    </Text>
-                    <Ionicons
-                      name={
-                        isCategoryDropdownOpen ? "chevron-up" : "chevron-down"
-                      }
-                      size={15}
-                      color="#333"
-                    />
-                  </TouchableOpacity>
-
-                  {isCategoryDropdownOpen && (
-                    <View style={styles.dropdownBelowInput}>
-                      {categoriesLoading ? (
-                        <View style={styles.dropdownOption}>
-                          <ActivityIndicator size="small" />
-                        </View>
-                      ) : categories.length > 0 ? (
-                        <ScrollView
-                          nestedScrollEnabled
-                          style={{ maxHeight: moderateScale(150) }}
-                        >
-                          {categories.map((cat) => (
-                            <TouchableOpacity
-                              key={cat._id}
-                              style={[
-                                styles.dropdownOption,
-                                category === cat.name &&
-                                  styles.dropdownOptionSelected,
-                              ]}
-                              onPress={() => {
-                                setCategory(cat.name);
-                                setIsCategoryDropdownOpen(false);
-                              }}
-                            >
-                              <Text
-                                allowFontScaling={false}
-                                style={{ fontSize: normalizeFont(12) }}
-                              >
-                                {cat.name}
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      ) : (
-                        <View style={styles.dropdownOption}>
-                          <Text
-                            allowFontScaling={false}
-                            style={{ color: "#999" }}
-                          >
-                            No categories available
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  )}
-                </View>
-
-                <View style={[styles.fieldHalf, styles.dropdownField]}>
-                  <Text allowFontScaling={false} style={styles.label}>
-                    Variety *
-                  </Text>
-
-                  <TouchableOpacity
-                    style={[styles.input, styles.pickerInput]}
-                    onPress={() => {
-                      if (varietyLoading) return;
-                      setIsCategoryDropdownOpen(false);
-                      setIsUnitDropdownOpen(false);
-                      setIsVarietyDropdownOpen(!isVarietyDropdownOpen);
-                    }}
-                    disabled={loading || varietyLoading}
-                  >
-                    <Text
-                      allowFontScaling={false}
-                      style={{
-                        fontSize: normalizeFont(12),
-                        color: variety ? "#000" : "#999",
-                      }}
-                    >
-                      {variety ||
-                        (category ? "Select Variety" : "All Varieties")}
-                    </Text>
-                    <Ionicons
-                      name={
-                        isVarietyDropdownOpen ? "chevron-up" : "chevron-down"
-                      }
-                      size={15}
-                      color="#333"
-                    />
-                  </TouchableOpacity>
-
-                  {isVarietyDropdownOpen && (
-                    <View style={styles.dropdownBelowInput}>
-                      {varietyLoading ? (
-                        <View style={styles.dropdownOption}>
-                          <ActivityIndicator size="small" />
-                        </View>
-                      ) : varietyOptions.length > 0 ? (
-                        <ScrollView
-                          nestedScrollEnabled
-                          style={{ maxHeight: moderateScale(150) }}
-                        >
-                          {varietyOptions.map((varName, idx) => (
-                            <TouchableOpacity
-                              key={`${varName}-${idx}`}
-                              style={[
-                                styles.dropdownOption,
-                                variety === varName &&
-                                  styles.dropdownOptionSelected,
-                              ]}
-                              onPress={() => {
-                                setVariety(varName);
-                                setIsVarietyDropdownOpen(false);
-                              }}
-                            >
-                              <Text
-                                allowFontScaling={false}
-                                style={{ fontSize: normalizeFont(12) }}
-                              >
-                                {varName}
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      ) : (
-                        <View style={styles.dropdownOption}>
-                          <Text
-                            allowFontScaling={false}
-                            style={{ color: "#999" }}
-                          >
-                            No varieties available
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  )}
-                </View>
-              </View>
-
-              <View style={styles.row}>
-                <View style={styles.fieldThird}>
-                  <Text allowFontScaling={false} style={styles.label}>
-                    Price (₹) *
-                  </Text>
-                  <TextInput
-                    style={styles.input}
-                    value={price}
-                    onChangeText={setPrice}
-                    placeholder="eg.0"
-                    placeholderTextColor="#9ca3af"
-                    keyboardType="decimal-pad"
-                    returnKeyType="next"
-                    editable={!loading}
-                  />
-                </View>
-
-                <View style={styles.fieldThird}>
-                  <Text allowFontScaling={false} style={styles.label}>
-                    Quantity *
-                  </Text>
-                  <TextInput
-                    style={styles.input}
-                    value={quantity}
-                    onChangeText={setQuantity}
-                    placeholder="eg.0"
-                    placeholderTextColor="#9ca3af"
-                    keyboardType="decimal-pad"
-                    returnKeyType="next"
-                    editable={!loading}
-                  />
-                </View>
-
-                <View style={[styles.fieldThird, styles.dropdownField]}>
-                  <Text allowFontScaling={false} style={styles.label}>
-                    Unit *
-                  </Text>
-
-                  <TouchableOpacity
-                    style={[styles.input, styles.pickerInput]}
-                    onPress={() => {
-                      setIsCategoryDropdownOpen(false);
-                      setIsVarietyDropdownOpen(false);
-                      setIsUnitDropdownOpen(!isUnitDropdownOpen);
-                    }}
-                    disabled={loading}
-                  >
-                    <Text
-                      allowFontScaling={false}
-                      style={{
-                        fontSize: normalizeFont(12),
-                        color: unit ? "#000" : "#999",
-                      }}
-                    >
-                      {unit || "Select Unit"}
-                    </Text>
-                    <Ionicons
-                      name={isUnitDropdownOpen ? "chevron-up" : "chevron-down"}
-                      size={15}
-                      color="#333"
-                    />
-                  </TouchableOpacity>
-
-                  {isUnitDropdownOpen && (
-                    <View style={styles.dropdownBelowInput}>
-                      {unitOptions.map((opt) => (
-                        <TouchableOpacity
-                          key={opt}
-                          style={[
-                            styles.dropdownOption,
-                            unit === opt && styles.dropdownOptionSelected,
-                          ]}
-                          onPress={() => {
-                            setUnit(opt);
-                            setIsUnitDropdownOpen(false);
-                          }}
-                        >
-                          <Text
-                            allowFontScaling={false}
-                            style={{ fontSize: normalizeFont(12) }}
-                          >
-                            {opt}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  )}
-                </View>
-              </View>
-
-              {(unit || "").toLowerCase() === "pc" && (
-                <View>
-                  <Text allowFontScaling={false} style={styles.label}>
-                    Weight Per Piece *
-                  </Text>
-                  <TextInput
-                    style={styles.input}
-                    value={weightPerPiece}
-                    onChangeText={setWeightPerPiece}
-                    placeholder="e.g., 400g or 0.4kg"
-                    placeholderTextColor="#9ca3af"
-                    returnKeyType="next"
-                    editable={!loading}
-                  />
-                  <Text allowFontScaling={false} style={styles.helperText}>
-                    Enter weight of one piece (e.g., 400gm, 0.5kg)
-                  </Text>
-                </View>
-              )}
-
-              <Text allowFontScaling={false} style={styles.label}>
-                Add Images *
-              </Text>
-              <TouchableOpacity
-                style={[
-                  styles.imageUpload,
-                  (loading || images.length >= 5) && styles.imageUploadDisabled,
-                ]}
-                onPress={pickImages}
-                disabled={loading || images.length >= 5}
-              >
-                <Ionicons name="folder-outline" size={28} color="#777" />
-                <Text allowFontScaling={false} style={styles.imageUploadText}>
-                  {images.length >= 5
-                    ? "Maximum 5 images reached"
-                    : `Add photos (${images.length}/5)`}
+                <Text allowFontScaling={false} style={styles.smallNote}>
+                  * marks important fields
                 </Text>
-              </TouchableOpacity>
 
-              {images.length > 0 && (
-                <ScrollView
-                  horizontal
-                  style={{ marginVertical: moderateScale(8) }}
-                >
-                  {images.map((img, idx) => (
-                    <View key={idx} style={styles.imagePreviewContainer}>
-                      <Image
-                        source={{ uri: img.uri }}
-                        style={styles.previewImage}
-                      />
-                      {!loading && (
-                        <TouchableOpacity
-                          style={styles.removeImageBtn}
-                          onPress={() => removeImage(idx)}
-                        >
-                          <Ionicons
-                            name="close-circle"
-                            size={22}
-                            color="#ef4444"
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  ))}
-                </ScrollView>
-              )}
-
-              <Text allowFontScaling={false} style={styles.label}>
-                Description
-              </Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  { height: moderateScale(80), textAlignVertical: "top" },
-                ]}
-                value={description}
-                onChangeText={setDescription}
-                placeholder="Write product details here (optional)"
-                placeholderTextColor="#9ca3af"
-                returnKeyType="done"
-                multiline
-                editable={!loading}
-              />
-
-              <View style={styles.checkboxRow}>
-                <Checkbox
-                  value={allIndiaDelivery}
-                  onValueChange={setAllIndiaDelivery}
-                  disabled={loading}
+                <Text allowFontScaling={false} style={styles.label}>
+                  Product Name *
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="e.g., Kashmiri Apples"
+                  placeholderTextColor="#9ca3af"
+                  returnKeyType="next"
+                  editable={!loading}
                 />
-                <Text
-                  allowFontScaling={false}
-                  style={{
-                    marginLeft: moderateScale(8),
-                    fontSize: normalizeFont(11),
-                  }}
-                >
-                  All India Delivery
-                </Text>
-              </View>
 
-              <View style={styles.submitContainer}>
+                <View style={styles.row}>
+                  <View style={[styles.fieldHalf, styles.dropdownField]}>
+                    <Text allowFontScaling={false} style={styles.label}>
+                      Category *
+                    </Text>
+
+                    <TouchableOpacity
+                      style={[styles.input, styles.pickerInput]}
+                      onPress={() => {
+                        if (categoriesLoading) return;
+                        setIsVarietyDropdownOpen(false);
+                        setIsUnitDropdownOpen(false);
+                        setIsCategoryDropdownOpen(!isCategoryDropdownOpen);
+                      }}
+                      disabled={loading || categoriesLoading}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          fontSize: normalizeFont(12),
+                          color: category ? "#000" : "#999",
+                        }}
+                      >
+                        {category || "Select Category"}
+                      </Text>
+                      <Ionicons
+                        name={
+                          isCategoryDropdownOpen ? "chevron-up" : "chevron-down"
+                        }
+                        size={15}
+                        color="#333"
+                      />
+                    </TouchableOpacity>
+
+                    {isCategoryDropdownOpen && (
+                      <View style={styles.dropdownBelowInput}>
+                        {categoriesLoading ? (
+                          <View style={styles.dropdownOption}>
+                            <ActivityIndicator size="small" />
+                          </View>
+                        ) : categories.length > 0 ? (
+                          <ScrollView
+                            nestedScrollEnabled
+                            style={{ maxHeight: moderateScale(150) }}
+                          >
+                            {categories.map((cat) => (
+                              <TouchableOpacity
+                                key={cat._id}
+                                style={[
+                                  styles.dropdownOption,
+                                  category === cat.name &&
+                                    styles.dropdownOptionSelected,
+                                ]}
+                                onPress={() => {
+                                  setCategory(cat.name);
+                                  setIsCategoryDropdownOpen(false);
+                                }}
+                              >
+                                <Text
+                                  allowFontScaling={false}
+                                  style={{ fontSize: normalizeFont(12) }}
+                                >
+                                  {cat.name}
+                                </Text>
+                              </TouchableOpacity>
+                            ))}
+                          </ScrollView>
+                        ) : (
+                          <View style={styles.dropdownOption}>
+                            <Text
+                              allowFontScaling={false}
+                              style={{ color: "#999" }}
+                            >
+                              No categories available
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                    )}
+                  </View>
+
+                  <View style={[styles.fieldHalf, styles.dropdownField]}>
+                    <Text allowFontScaling={false} style={styles.label}>
+                      Variety *
+                    </Text>
+
+                    <TouchableOpacity
+                      style={[styles.input, styles.pickerInput]}
+                      onPress={() => {
+                        if (varietyLoading) return;
+                        setIsCategoryDropdownOpen(false);
+                        setIsUnitDropdownOpen(false);
+                        setIsVarietyDropdownOpen(!isVarietyDropdownOpen);
+                      }}
+                      disabled={loading || varietyLoading}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          fontSize: normalizeFont(12),
+                          color: variety ? "#000" : "#999",
+                        }}
+                      >
+                        {variety ||
+                          (category ? "Select Variety" : "All Varieties")}
+                      </Text>
+                      <Ionicons
+                        name={
+                          isVarietyDropdownOpen ? "chevron-up" : "chevron-down"
+                        }
+                        size={15}
+                        color="#333"
+                      />
+                    </TouchableOpacity>
+
+                    {isVarietyDropdownOpen && (
+                      <View style={styles.dropdownBelowInput}>
+                        {varietyLoading ? (
+                          <View style={styles.dropdownOption}>
+                            <ActivityIndicator size="small" />
+                          </View>
+                        ) : varietyOptions.length > 0 ? (
+                          <ScrollView
+                            nestedScrollEnabled
+                            style={{ maxHeight: moderateScale(150) }}
+                          >
+                            {varietyOptions.map((varName, idx) => (
+                              <TouchableOpacity
+                                key={`${varName}-${idx}`}
+                                style={[
+                                  styles.dropdownOption,
+                                  variety === varName &&
+                                    styles.dropdownOptionSelected,
+                                ]}
+                                onPress={() => {
+                                  setVariety(varName);
+                                  setIsVarietyDropdownOpen(false);
+                                }}
+                              >
+                                <Text
+                                  allowFontScaling={false}
+                                  style={{ fontSize: normalizeFont(12) }}
+                                >
+                                  {varName}
+                                </Text>
+                              </TouchableOpacity>
+                            ))}
+                          </ScrollView>
+                        ) : (
+                          <View style={styles.dropdownOption}>
+                            <Text
+                              allowFontScaling={false}
+                              style={{ color: "#999" }}
+                            >
+                              No varieties available
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                    )}
+                  </View>
+                </View>
+
+                <View style={styles.row}>
+                  <View style={styles.fieldThird}>
+                    <Text allowFontScaling={false} style={styles.label}>
+                      Price (₹) *
+                    </Text>
+                    <TextInput
+                      style={styles.input}
+                      value={price}
+                      onChangeText={setPrice}
+                      placeholder="eg.0"
+                      placeholderTextColor="#9ca3af"
+                      keyboardType="decimal-pad"
+                      returnKeyType="next"
+                      editable={!loading}
+                    />
+                  </View>
+
+                  <View style={styles.fieldThird}>
+                    <Text allowFontScaling={false} style={styles.label}>
+                      Quantity *
+                    </Text>
+                    <TextInput
+                      style={styles.input}
+                      value={quantity}
+                      onChangeText={setQuantity}
+                      placeholder="eg.0"
+                      placeholderTextColor="#9ca3af"
+                      keyboardType="decimal-pad"
+                      returnKeyType="next"
+                      editable={!loading}
+                    />
+                  </View>
+
+                  <View style={[styles.fieldThird, styles.dropdownField]}>
+                    <Text allowFontScaling={false} style={styles.label}>
+                      Unit *
+                    </Text>
+
+                    <TouchableOpacity
+                      style={[styles.input, styles.pickerInput]}
+                      onPress={() => {
+                        setIsCategoryDropdownOpen(false);
+                        setIsVarietyDropdownOpen(false);
+                        setIsUnitDropdownOpen(!isUnitDropdownOpen);
+                      }}
+                      disabled={loading}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          fontSize: normalizeFont(12),
+                          color: unit ? "#000" : "#999",
+                        }}
+                      >
+                        {unit || "Select Unit"}
+                      </Text>
+                      <Ionicons
+                        name={
+                          isUnitDropdownOpen ? "chevron-up" : "chevron-down"
+                        }
+                        size={15}
+                        color="#333"
+                      />
+                    </TouchableOpacity>
+
+                    {isUnitDropdownOpen && (
+                      <View style={styles.dropdownBelowInput}>
+                        {unitOptions.map((opt) => (
+                          <TouchableOpacity
+                            key={opt}
+                            style={[
+                              styles.dropdownOption,
+                              unit === opt && styles.dropdownOptionSelected,
+                            ]}
+                            onPress={() => {
+                              setUnit(opt);
+                              setIsUnitDropdownOpen(false);
+                            }}
+                          >
+                            <Text
+                              allowFontScaling={false}
+                              style={{ fontSize: normalizeFont(12) }}
+                            >
+                              {opt}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                </View>
+
+                {(unit || "").toLowerCase() === "pc" && (
+                  <View>
+                    <Text allowFontScaling={false} style={styles.label}>
+                      Weight Per Piece *
+                    </Text>
+                    <TextInput
+                      style={styles.input}
+                      value={weightPerPiece}
+                      onChangeText={setWeightPerPiece}
+                      placeholder="e.g., 400g or 0.4kg"
+                      placeholderTextColor="#9ca3af"
+                      returnKeyType="next"
+                      editable={!loading}
+                    />
+                    <Text allowFontScaling={false} style={styles.helperText}>
+                      Enter weight of one piece (e.g., 400gm, 0.5kg)
+                    </Text>
+                  </View>
+                )}
+
+                <Text allowFontScaling={false} style={styles.label}>
+                  Add Images *
+                </Text>
                 <TouchableOpacity
                   style={[
-                    styles.submitBtn,
-                    loading && styles.submitBtnDisabled,
+                    styles.imageUpload,
+                    (loading || images.length >= 5) &&
+                      styles.imageUploadDisabled,
                   ]}
-                  onPress={handleSubmit}
-                  disabled={loading}
-                  activeOpacity={loading ? 1 : 0.7}
+                  onPress={pickImages}
+                  disabled={loading || images.length >= 5}
                 >
-                  {loading ? (
-                    <ActivityIndicator color="#fff" size="small" />
-                  ) : (
-                    <>
-                      <Feather name="check-circle" size={18} color="#fff" />
-                      <Text allowFontScaling={false} style={styles.submitText}>
-                        Add Product
-                      </Text>
-                    </>
-                  )}
+                  <Ionicons name="folder-outline" size={28} color="#777" />
+                  <Text allowFontScaling={false} style={styles.imageUploadText}>
+                    {images.length >= 5
+                      ? "Maximum 5 images reached"
+                      : `Add photos (${images.length}/5)`}
+                  </Text>
                 </TouchableOpacity>
-              </View>
-            </ScrollView>
+
+                {images.length > 0 && (
+                  <ScrollView
+                    horizontal
+                    style={{ marginVertical: moderateScale(8) }}
+                  >
+                    {images.map((img, idx) => (
+                      <View key={idx} style={styles.imagePreviewContainer}>
+                        <Image
+                          source={{ uri: img.uri }}
+                          style={styles.previewImage}
+                        />
+                        {!loading && (
+                          <TouchableOpacity
+                            style={styles.removeImageBtn}
+                            onPress={() => removeImage(idx)}
+                          >
+                            <Ionicons
+                              name="close-circle"
+                              size={22}
+                              color="#ef4444"
+                            />
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    ))}
+                  </ScrollView>
+                )}
+
+                <Text allowFontScaling={false} style={styles.label}>
+                  Description
+                </Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    { height: moderateScale(80), textAlignVertical: "top" },
+                  ]}
+                  value={description}
+                  onChangeText={setDescription}
+                  placeholder="Write product details here (optional)"
+                  placeholderTextColor="#9ca3af"
+                  returnKeyType="done"
+                  multiline
+                  editable={!loading}
+                />
+
+                <View style={styles.checkboxRow}>
+                  <Checkbox
+                    value={allIndiaDelivery}
+                    onValueChange={setAllIndiaDelivery}
+                    disabled={loading}
+                  />
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      marginLeft: moderateScale(8),
+                      fontSize: normalizeFont(11),
+                    }}
+                  >
+                    All India Delivery
+                  </Text>
+                </View>
+
+                <View style={styles.submitContainer}>
+                  <TouchableOpacity
+                    style={[
+                      styles.submitBtn,
+                      loading && styles.submitBtnDisabled,
+                    ]}
+                    onPress={handleSubmit}
+                    disabled={loading}
+                    activeOpacity={loading ? 1 : 0.7}
+                  >
+                    {loading ? (
+                      <ActivityIndicator color="#fff" size="small" />
+                    ) : (
+                      <>
+                        <Feather name="check-circle" size={18} color="#fff" />
+                        <Text
+                          allowFontScaling={false}
+                          style={styles.submitText}
+                        >
+                          Add Product
+                        </Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </TouchableOpacity>
           </TouchableOpacity>
         </KeyboardAvoidingView>

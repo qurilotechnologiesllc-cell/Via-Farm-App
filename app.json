@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/via-farm-img/icons/logo.png",
     "scheme": "viafarm",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "config": {
@@ -16,14 +16,11 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/via-farm-img/icons/logo.png",
-        "backgroundImage": "./assets/via-farm-img/icons/logo.png",
-        "monochromeImage": "./assets/via-farm-img/icons/logo.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/via-farm-img/icons/logo.png"
       },
-
       "predictiveBackGestureEnabled": false,
-      "package": "com.viafarm.android",
+      "package": "com.viafarm.androidapp",
       "permissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
@@ -45,11 +42,8 @@
         {
           "image": "./assets/via-farm-img/icons/logo.png",
           "imageWidth": 170,
-          "resizeMode": "stretch",
-          "backgroundColor": "#ffffff",
-          "dark": {
-            "backgroundColor": "#000000"
-          }
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF"
         }
       ],
       "expo-secure-store",
@@ -58,20 +52,29 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermissions": "Allow $(PRODUCT_NAME) to access your location"
+          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to access your location to show vendors near you.",
+          "isAndroidBackgroundLocationEnabled": false
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-image",
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-build-properties"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
     "extra": {
-      "router": {},
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
         "projectId": "41abfa7b-8819-4e25-a6cd-3c5b60301f2c"
       }
-    },
-    "owner": "viafarm"
+    }
   }
 }

@@ -1,10 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
-  FlatList,
   Image,
   PixelRatio,
   Platform,
@@ -15,7 +14,7 @@ import {
 } from "react-native";
 import ProfileCard from "../../common/VendorsCard";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const API_ENDPOINT = "/api/buyer/vendors-near-you?maxDistance=20000";
 
 // ---------- Responsive helpers ----------
@@ -110,7 +109,7 @@ const ViewVendors = ({ title = "Vendors Near You" }) => {
 
       <TouchableOpacity
         style={styles.seeButton}
-        onPress={() => router.push({ pathname: '/VendorsSeeAll' })}
+        onPress={() => router.push({ pathname: "/VendorsSeeAll" })}
       >
         <Text allowFontScaling={false} style={styles.link}>
           See All
@@ -148,22 +147,16 @@ const ViewVendors = ({ title = "Vendors Near You" }) => {
     <View>
       <Header />
 
-      {/* 🔑 FIXED HEIGHT + NESTED SCROLL */}
-      <View style={{ height: LIST_HEIGHT }}>
-        <FlatList
-          data={vendors}
-          keyExtractor={(item) => String(item.id)}
-          showsVerticalScrollIndicator={false}
-          nestedScrollEnabled={true}
-          scrollEnabled={vendors.length > 2}
-          contentContainerStyle={{
-            paddingHorizontal: moderateScale(16),
-            paddingBottom: verticalScale(4),
-          }}
-          renderItem={({ item }) => (
+      {/* A bounded preview shares the dashboard's scroll container. */}
+      <View style={{ paddingHorizontal: moderateScale(16), paddingBottom: verticalScale(4) }}>
+        {vendors.slice(0, 2).map((item) => (
             <TouchableOpacity
+              key={String(item.id)}
               onPress={() =>
-                router.push({ pathname: '/VendorsDetails', params: { vendorId: item.id } })
+                router.push({
+                  pathname: "/VendorsDetails",
+                  params: { vendorId: item.id },
+                })
               }
               activeOpacity={0.85}
               style={{ marginBottom: CARD_GAP }}
@@ -176,8 +169,7 @@ const ViewVendors = ({ title = "Vendors Near You" }) => {
                 category={item.category}
               />
             </TouchableOpacity>
-          )}
-        />
+        ))}
       </View>
     </View>
   );

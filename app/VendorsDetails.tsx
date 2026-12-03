@@ -1,9 +1,9 @@
 // VendorsDetails.tsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useRef, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -22,7 +22,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API = "https://vi-farm-backend.onrender.com";
+const API = "https://api.viafarm.in";
 const COORDS = "?buyerLat=28.70&buyerLng=77.22";
 const CARD_COLUMNS = 2;
 const CARD_MARGIN = 10;
@@ -448,7 +448,6 @@ const ProductCardLocal = ({
 const VendorsDetails = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const params: any = (route as any).params || {};
   const vendorId = params?.vendorId;
 
   const insets = useSafeAreaInsets();
@@ -866,7 +865,7 @@ const VendorsDetails = () => {
         console.error("Product id missing");
         return;
       }
-      (navigation as any).navigate("ViewProduct", { productId, product });
+      router.push({ pathname: "/ViewProduct", params: { productId } });
     } catch (err) {
       console.error("openProductDetails error", err);
     }
@@ -939,7 +938,7 @@ const VendorsDetails = () => {
         />
         <TouchableOpacity
           style={[styles.backBtn, { top: insets.top + 10 }]}
-          onPress={() => (navigation as any).goBack()}
+          onPress={() => router.back()}
         >
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
@@ -1035,10 +1034,7 @@ const VendorsDetails = () => {
             </Text>
             <TouchableOpacity
               onPress={() =>
-                (navigation as any).navigate("SeeAllReview", {
-                  vendor: v,
-                  reviews,
-                })
+                router.push({ pathname: "/SeeAllReview", params: { vendor: JSON.stringify(v), reviews: JSON.stringify(reviews) } })
               }
             >
               <View
@@ -1857,7 +1853,7 @@ export default VendorsDetails;
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // import { moderateScale, normalizeFont, scale } from './Responsive';
 
-// const API = 'https://vi-farm-backend.onrender.com';
+// const API = 'https://api.viafarm.in';
 // const COORDS = '?buyerLat=28.70&buyerLng=77.22';
 // const CARD_COLUMNS = 2;
 // const CARD_MARGIN = 10;
@@ -2499,7 +2495,7 @@ export default VendorsDetails;
 //     <View style={{ width: '100%', paddingBottom: moderateScale(10), backgroundColor: '#fff', overflow: 'visible', zIndex: 9999 }}>
 //       <View style={styles.imageBox}>
 //         <Image source={{ uri: image }} style={styles.image} resizeMode='stretch' />
-//         <TouchableOpacity style={[styles.backBtn, { top: insets.top + 10 }]} onPress={() => (navigation as any).goBack()}>
+//         <TouchableOpacity style={[styles.backBtn, { top: insets.top + 10 }]} onPress={() => router.back()}>
 //           <Ionicons name="arrow-back" size={24} color="#fff" />
 //         </TouchableOpacity>
 //       </View>

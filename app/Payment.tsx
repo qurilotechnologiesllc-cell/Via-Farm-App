@@ -2,9 +2,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import * as Clipboard from "expo-clipboard";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { goBack } from "expo-router/build/global-state/routing";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -18,9 +18,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
-export default function PaymentScreen({ route, navigation }) {
+export default function PaymentScreen() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -31,8 +31,16 @@ export default function PaymentScreen({ route, navigation }) {
   const pollRef = useRef(null);
   const attemptsRef = useRef(0);
 
-  const { addressId, deliveryType, comments, paymentMethod } =
-    route?.params || {};
+  const { addressId, deliveryType, comments, paymentMethod, slotDate, slotStartTime, slotEndTime } =
+    useLocalSearchParams<{
+      addressId?: string;
+      deliveryType?: string;
+      comments?: string;
+      paymentMethod?: string;
+      slotDate?: string;
+      slotStartTime?: string;
+      slotEndTime?: string;
+    }>();
 
   // Stronger success detection
   const isPaymentSuccessful = (resData) => {
@@ -120,9 +128,18 @@ export default function PaymentScreen({ route, navigation }) {
     let mounted = true;
     const createOrderAndGetQR = async () => {
       try {
+        if (!addressId) {
+          Alert.alert("Address Missing", "Please select a delivery address.");
+          if (mounted) setLoading(false);
+          return;
+        }
+
         const body = {
           deliveryType: deliveryType || "Delivery",
-          addressId: addressId || "691d9b1408f3a17e4162434b",
+          addressId,
+          ...(slotDate && slotStartTime && slotEndTime
+            ? { pickupSlot: { date: slotDate, startTime: slotStartTime, endTime: slotEndTime } }
+            : {}),
           comments: comments || "Deliver before 8 PM please",
           paymentMethod: paymentMethod || "UPI",
         };
@@ -203,7 +220,7 @@ export default function PaymentScreen({ route, navigation }) {
     return () => {
       mounted = false;
     };
-  }, [addressId, deliveryType, comments, paymentMethod]);
+  }, [addressId, deliveryType, comments, paymentMethod, slotDate, slotStartTime, slotEndTime]);
 
   // Polling effect
   useEffect(() => {

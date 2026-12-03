@@ -1,4 +1,4 @@
-import { useNavigation, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useContext, useState } from "react";
 import {
   Alert,
@@ -15,13 +15,13 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getAuthErrorInfo } from "@/utility/authApiError";
 import { AuthContext } from "../context/AuthContext";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 
 export default function RegisterScreen() {
   const { signup } = useContext(AuthContext);
   const [mobile, setMobile] = useState("");
-  const router = useRouter();
   const router = useRouter();
 
   const handleSignup = async () => {
@@ -34,8 +34,8 @@ export default function RegisterScreen() {
       const res = await signup(mobile);
       console.log("Signup response:", res);
 
-      if (res.status === "success") {
-        Alert.alert("OTP Sent", `OTP: ${res.otp}`, [
+      if (res?.status === "success") {
+        Alert.alert("OTP Sent", "OTP sent successfully on your mobile number", [
           {
             text: "OK",
             onPress: () => {
@@ -44,16 +44,16 @@ export default function RegisterScreen() {
           },
         ]);
       } else {
-        Alert.alert("Error", res.message || "Failed to send OTP");
+        Alert.alert("Error", res?.message || "Failed to send OTP");
       }
     } catch (err) {
-      console.error("Signup error:", err);
-      Alert.alert("Error", err.message || "Something went wrong");
+      const info = getAuthErrorInfo(err, "Something went wrong");
+      Alert.alert("Error", info.message);
     }
   };
 
   const loginPage = () => {
-    router.push({ pathname: '/login' });
+    router.push({ pathname: "/login" });
   };
 
   return (
@@ -82,14 +82,20 @@ export default function RegisterScreen() {
 
               <Text allowFontScaling={false} style={styles.subtitle}>
                 We will send you an{" "}
-                <Text allowFontScaling={false} style={styles.boldText}>One Time Password</Text>
+                <Text allowFontScaling={false} style={styles.boldText}>
+                  One Time Password
+                </Text>
               </Text>
-              <Text allowFontScaling={false} style={styles.subtitle}>on this mobile number</Text>
+              <Text allowFontScaling={false} style={styles.subtitle}>
+                on this mobile number
+              </Text>
 
               <View style={styles.inputContainer}>
-                <Text allowFontScaling={false} style={styles.inputLabel}>Enter Mobile Number</Text>
+                <Text allowFontScaling={false} style={styles.inputLabel}>
+                  Enter Mobile Number
+                </Text>
                 <TextInput
-                allowFontScaling={false}
+                  allowFontScaling={false}
                   style={styles.textInput}
                   placeholder="Enter 10 digit mobile number"
                   value={mobile}
@@ -101,13 +107,19 @@ export default function RegisterScreen() {
               </View>
 
               <TouchableOpacity style={styles.otpButton} onPress={handleSignup}>
-                <Text allowFontScaling={false} style={styles.otpButtonText}>Get OTP</Text>
+                <Text allowFontScaling={false} style={styles.otpButtonText}>
+                  Get OTP
+                </Text>
               </TouchableOpacity>
 
               <View style={styles.signInContainer}>
-                <Text allowFontScaling={false} style={styles.signInText}>Already have an account? </Text>
+                <Text allowFontScaling={false} style={styles.signInText}>
+                  Already have an account?{" "}
+                </Text>
                 <TouchableOpacity onPress={loginPage}>
-                  <Text allowFontScaling={false} style={styles.signInLink}>Sign In</Text>
+                  <Text allowFontScaling={false} style={styles.signInLink}>
+                    Sign In
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>

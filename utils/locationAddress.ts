@@ -60,9 +60,12 @@ export const normalizeReverseGeocodeAddress = (
   };
 };
 
-export const normalizeApiLocation = (payload: AddressLike = {}) => {
+export const normalizeApiLocation = (
+  payload: AddressLike = {},
+  fallback: AddressLike = {},
+) => {
   const data = payload?.data ?? payload ?? {};
-  const rawAddress = data?.address ?? data ?? {};
+  const rawAddress = { ...fallback, ...(data?.address ?? data ?? {}) };
   const coordinates =
     rawAddress?.location?.coordinates ?? data?.location?.coordinates ?? [];
   const [longitude, latitude] = coordinates;
@@ -78,8 +81,8 @@ export const normalizeApiLocation = (payload: AddressLike = {}) => {
     locality: rawAddress?.locality ?? data?.locality ?? "",
     deliveryType: data?.deliveryType ?? rawAddress?.deliveryType,
     deliveryRadius: data?.deliveryRadius ?? rawAddress?.deliveryRadius,
-    latitude: rawAddress?.latitude ?? data?.latitude ?? latitude ?? null,
-    longitude: rawAddress?.longitude ?? data?.longitude ?? longitude ?? null,
+    latitude: data?.address?.latitude ?? data?.latitude ?? latitude ?? fallback.latitude ?? null,
+    longitude: data?.address?.longitude ?? data?.longitude ?? longitude ?? fallback.longitude ?? null,
   };
 
   return {

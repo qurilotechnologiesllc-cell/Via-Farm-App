@@ -1,9 +1,9 @@
 import { AuthContext } from "@/app/context/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
-import React, { useContext, useEffect, useRef, useState } from "react";
+import { useRouter } from "expo-router";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -39,7 +39,7 @@ const normalizeFont = (size) => {
   }
 };
 
-const API_BASE_URL = "https://vi-farm-backend.onrender.com";
+const API_BASE_URL = "https://api.viafarm.in";
 
 const SearchPage = () => {
   const router = useRouter();
@@ -702,10 +702,13 @@ const SearchPage = () => {
   };
 
   const handleProductClick = (product) => {
-    router.push({ pathname: '/ViewProduct', params: {
-      productId: product._id || product.id,
-      product: product,
-    } });
+    router.push({
+      pathname: "/ViewProduct",
+      params: {
+        productId: product._id || product.id,
+        product: product,
+      },
+    });
   };
 
   // Product Card Component

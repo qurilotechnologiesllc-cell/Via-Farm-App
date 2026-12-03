@@ -1,3 +1,8 @@
+/** Push notifications are disabled: this build does not include expo-notifications. */
+export async function registerForPushNotificationsAsync(): Promise<string | null> {
+  return null;
+}
+
 // // src/utils/notifications.ts
 // import Constants from 'expo-constants';
 // import * as Device from 'expo-device';

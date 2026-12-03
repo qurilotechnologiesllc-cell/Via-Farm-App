@@ -1,10 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
 import * as Clipboard from "expo-clipboard";
 import * as Linking from "expo-linking";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { goBack } from "expo-router/build/global-state/routing";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -19,7 +19,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // ---------- CONFIG ----------
-const BASE_URL = "https://vi-farm-backend.onrender.com";
+const BASE_URL = "https://api.viafarm.in";
 const moderateScale = (v) => Math.round(v);
 const scale = (v) => Math.round(v);
 const normalizeFont = (v) => Math.round(v);
@@ -28,17 +28,26 @@ const normalizeFont = (v) => Math.round(v);
 export default function PickupOnlinePayment() {
   const params = useLocalSearchParams();
   const router = useRouter();
-  const params = route.params || {};
-  const orderPayload = params.orderPayload || null;
+  const orderPayload = useMemo(() => {
+    if (typeof params.orderPayload !== "string") return null;
+    try {
+      const payload = JSON.parse(params.orderPayload);
+      return payload?.pickupSlot ? payload : null;
+    } catch {
+      return null;
+    }
+  }, [params.orderPayload]);
   const initialAmount = params.amount ?? null;
 
   const [loading, setLoading] = useState(true);
   const [paymentInfo, setPaymentInfo] = useState(null);
   const [polling, setPolling] = useState(false);
   const [paid, setPaid] = useState(false);
+  const [reportedPayment, setReportedPayment] = useState(false);
 
   const pollRef = useRef(null);
   const attemptsRef = useRef(0);
+  const checkPayment = useRef<(() => void) | null>(null);
 
   const normalizeDate = (d) => {
     if (!d) return d;
@@ -137,27 +146,15 @@ export default function PickupOnlinePayment() {
   const isPaymentSuccessful = (resData) => {
     if (!resData) return false;
     try {
-      const s = (v) => (typeof v === "string" ? v.toLowerCase() : v);
+      const isPaidStatus = (status) =>
+        typeof status === "string" && status.trim().toLowerCase() === "paid";
       if (
-        typeof resData.status === "string" &&
-        s(resData.status).includes("paid")
-      )
-        return true;
-      if (resData.paid === true) return true;
-      if (resData.isPaid === true) return true;
-      if (resData.payment_confirmed === true) return true;
-      if (
-        typeof resData.paymentStatus === "string" &&
-        s(resData.paymentStatus).includes("paid")
-      )
-        return true;
-      if (
-        resData.success === true &&
-        (resData.paid === true ||
-          (typeof resData.status === "string" &&
-            s(resData.status).includes("paid")))
-      )
-        return true;
+        resData.paid === true ||
+        resData.isPaid === true ||
+        resData.payment_confirmed === true ||
+        isPaidStatus(resData.status) ||
+        isPaidStatus(resData.paymentStatus)
+      ) return true;
       if (resData.data && isPaymentSuccessful(resData.data)) return true;
       if (Array.isArray(resData.payments)) {
         for (const p of resData.payments)
@@ -184,6 +181,7 @@ export default function PickupOnlinePayment() {
       setPaymentInfo(null);
       setPolling(false);
       setPaid(false);
+      setReportedPayment(false);
 
       const payload = {
         pickupSlot: {
@@ -223,6 +221,7 @@ export default function PickupOnlinePayment() {
           upiId: pObj?.upiId || pObj?.upiID || pObj?.upi_id || null,
           qrCode: pObj?.qrCode || pObj?.qr || data.qrCode || null,
           upiUrl: pObj?.upiUrl || pObj?.upi_url || null,
+          paymentId: pObj?.paymentId || pObj?._id || data.paymentId,
           orderIds:
             data.orderIds || (data.orderId ? [data.orderId] : undefined),
           raw: data,
@@ -251,7 +250,6 @@ export default function PickupOnlinePayment() {
         info._discoveredStatusUrls = discovered;
 
         setPaymentInfo(info);
-        setTimeout(() => setPolling(true), 600);
       } catch (err) {
       } finally {
         if (mounted) setLoading(false);
@@ -277,15 +275,20 @@ export default function PickupOnlinePayment() {
     attemptsRef.current = 0;
     setPolling(true);
 
+    let active = true;
+    let checking = false;
     const poll = async () => {
-      attemptsRef.current += 1;
-      if (attemptsRef.current > MAX_ATTEMPTS) {
-        if (pollRef.current) clearInterval(pollRef.current);
-        setPolling(false);
-        return;
-      }
-
+      if (!active || checking) return;
+      checking = true;
       try {
+        attemptsRef.current += 1;
+        if (attemptsRef.current > MAX_ATTEMPTS) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          pollRef.current = null;
+          setPolling(false);
+          return;
+        }
+
         const token = await AsyncStorage.getItem("userToken");
         const extra = paymentInfo._discoveredStatusUrls
           ? [...paymentInfo._discoveredStatusUrls]
@@ -305,30 +308,15 @@ export default function PickupOnlinePayment() {
           token,
           extra,
         );
-        if (!found) return;
+        if (!active || !found) return;
 
         const data = found.data;
         if (isPaymentSuccessful(data)) {
+          active = false;
           setPaid(true);
           setPolling(false);
           if (pollRef.current) clearInterval(pollRef.current);
-          Alert.alert("Payment confirmed", "Your payment has been confirmed.");
           return;
-        }
-
-        if (data?.payments) {
-          for (const p of data.payments) {
-            if (isPaymentSuccessful(p)) {
-              setPaid(true);
-              setPolling(false);
-              if (pollRef.current) clearInterval(pollRef.current);
-              Alert.alert(
-                "Payment confirmed",
-                "Your payment has been confirmed.",
-              );
-              return;
-            }
-          }
         }
 
         const maybeStatus =
@@ -339,21 +327,32 @@ export default function PickupOnlinePayment() {
           maybeStatus.toLowerCase().includes("fail")
         ) {
           if (pollRef.current) clearInterval(pollRef.current);
+          pollRef.current = null;
           setPolling(false);
           Alert.alert("Payment failed", "Payment failed. Try again.");
           return;
         }
-      } catch (err) {
-        // ignore
+      } catch {
+        // The next poll can recover from a temporary request failure.
+      } finally {
+        checking = false;
       }
     };
 
-    poll();
-    pollRef.current = setInterval(poll, POLL_INTERVAL);
+    checkPayment.current = () => {
+      if (checking || !active) return;
+      attemptsRef.current = 0;
+      setPolling(true);
+      void poll();
+      if (!pollRef.current) pollRef.current = setInterval(poll, POLL_INTERVAL);
+    };
+    checkPayment.current();
 
     return () => {
+      active = false;
+      checkPayment.current = null;
       if (pollRef.current) clearInterval(pollRef.current);
-      setPolling(false);
+      pollRef.current = null;
     };
   }, [paymentInfo]);
 
@@ -387,26 +386,8 @@ export default function PickupOnlinePayment() {
   };
 
   const handlePaymentDone = () => {
-    Alert.alert(
-      "Confirm Payment",
-      "Have you completed the payment?",
-      [
-        { text: "Not yet", style: "cancel" },
-        {
-          text: "Yes, I paid",
-          onPress: () => {
-            setPaid(true);
-            setPolling(false);
-            if (pollRef.current) {
-              clearInterval(pollRef.current);
-              pollRef.current = null;
-            }
-            router.push({ pathname: '/index' }); // or navigation.replace("index")
-          },
-        },
-      ],
-      { cancelable: true },
-    );
+    setReportedPayment(true);
+    checkPayment.current?.();
   };
 
   const downloadQRCode = async () => {
@@ -425,15 +406,30 @@ export default function PickupOnlinePayment() {
     }
   };
 
-  const goToDonate = () => {
-    try {
-      router.push({ pathname: '/Donate' });
-    } catch (err) {
-      router.back();
-    }
-  };
-
   // UI rendering
+  if (reportedPayment || paid) {
+    return (
+      <SafeAreaView style={styles.center}>
+        <View style={{ width: "100%", maxWidth: 420, padding: 24, gap: 14 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 28, fontWeight: "700" }}>
+            Thank You!
+          </Text>
+          <Text accessibilityLiveRegion="polite">
+            {paid
+              ? "Your payment has been confirmed."
+              : "Your payment is awaiting confirmation."}
+          </Text>
+          <TouchableOpacity style={styles.btn} onPress={() => router.replace("/(tabs)")}>
+            <Text style={styles.btnText}>Home Page</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.btn} onPress={() => router.replace("/Donate")}>
+            <Text style={styles.btnText}>Continue to Donate Page</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -449,10 +445,7 @@ export default function PickupOnlinePayment() {
         <Text allowFontScaling={false} style={{ color: "#d32f2f" }}>
           No payment info. Please try again.
         </Text>
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => router.back()}
-        >
+        <TouchableOpacity style={styles.button} onPress={() => router.back()}>
           <Text allowFontScaling={false} style={styles.btnText}>
             Go back
           </Text>
@@ -545,24 +538,11 @@ export default function PickupOnlinePayment() {
 
         {/* Action buttons */}
         <TouchableOpacity
-          style={[
-            styles.btn,
-            { marginTop: moderateScale(18), opacity: paid ? 0.6 : 1 },
-          ]}
+          style={[styles.btn, { marginTop: moderateScale(18) }]}
           onPress={handlePaymentDone}
-          disabled={paid}
         >
           <Text allowFontScaling={false} style={styles.btnText}>
-            {paid ? "✓ Payment Completed" : "I Have Paid"}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.btn, { marginTop: moderateScale(12) }]}
-          onPress={goToDonate}
-        >
-          <Text allowFontScaling={false} style={styles.btnText}>
-            Continue to Donate Page
+            I Have Paid
           </Text>
         </TouchableOpacity>
 

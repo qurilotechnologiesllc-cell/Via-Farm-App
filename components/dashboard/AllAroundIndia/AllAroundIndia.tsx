@@ -1,9 +1,8 @@
 // File: components/dashboard/localBest/AllAroundIndia_responsive.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -18,7 +17,7 @@ import {
   View,
 } from "react-native";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ---------- Responsive helpers ----------
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -150,10 +149,10 @@ const AllAroundIndia = () => {
       return;
     }
     try {
-      router.push({ pathname: '/ViewProduct', params: { productId } });
+      router.push({ pathname: "/ViewProduct", params: { productId } });
     } catch (e1) {
       try {
-        router.push({ pathname: '/ViewOrderProduct', params: { productId } });
+        router.push({ pathname: "/ViewOrderProduct", params: { productId } });
       } catch (e2) {
         console.error("Navigation error:", e1, e2);
         Alert.alert(
@@ -171,7 +170,7 @@ const AllAroundIndia = () => {
         <View style={styles.headerRow}>
           <Text style={styles.heading}>All Around India</Text>
           <TouchableOpacity
-            onPress={() => router.push({ pathname: '/ViewAllAroundIndia' })}
+            onPress={() => router.push({ pathname: "/ViewAllAroundIndia" })}
           >
             <Text allowFontScaling={false} style={styles.link}>
               View All
@@ -198,7 +197,7 @@ const AllAroundIndia = () => {
             All Around India
           </Text>
           <TouchableOpacity
-            onPress={() => router.push({ pathname: '/ViewAllAroundIndia' })}
+            onPress={() => router.push({ pathname: "/ViewAllAroundIndia" })}
           >
             <Text allowFontScaling={false} style={styles.link}>
               View All
@@ -243,7 +242,7 @@ const AllAroundIndia = () => {
         </Text>
         <TouchableOpacity
           style={styles.seeButton}
-          onPress={() => router.push({ pathname: '/ViewAllAroundIndia' })}
+          onPress={() => router.push({ pathname: "/ViewAllAroundIndia" })}
         >
           <Text allowFontScaling={false} style={styles.link}>
             See All

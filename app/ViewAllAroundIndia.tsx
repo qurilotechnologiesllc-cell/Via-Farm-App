@@ -1,8 +1,8 @@
 // ViewAllAroundIndia.jsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
+import { useRouter } from "expo-router";
 import { goBack } from "expo-router/build/global-state/routing";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -27,7 +27,7 @@ import LocalVendor from "../components/common/LocalVendor";
 import { AuthContext } from "./context/AuthContext";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const API_PATH = "/api/buyer/all-around-india";
 const { width } = Dimensions.get("window");
 
@@ -848,7 +848,7 @@ const ViewAllAroundIndia = () => {
         console.error("openProductDetails: Product id missing");
         return;
       }
-      router.push({ pathname: '/ViewProduct', params: { productId, product } });
+      router.push({ pathname: "/ViewProduct", params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
     }
@@ -864,7 +864,7 @@ const ViewAllAroundIndia = () => {
 
   const handleUpdateLocation = async () => {
     await fetchBuyerLocation?.();
-    router.push({ pathname: '/profile' });
+    router.push({ pathname: "/profile" });
   };
 
   // Filter popup control
@@ -1012,7 +1012,10 @@ const ViewAllAroundIndia = () => {
                 </Text>
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity style={styles.retryButton} onPress={handleRetry}>
+              <TouchableOpacity
+                style={styles.retryButton}
+                onPress={handleRetry}
+              >
                 <Text allowFontScaling={false} style={styles.buttonText}>
                   Try Again
                 </Text>

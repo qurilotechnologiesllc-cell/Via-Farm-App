@@ -1,8 +1,8 @@
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ✅ Reusable Product Card (updated: accepts onPress and product)
 const ProductCard = ({ id, name, image, onPress, product }) => {
@@ -115,7 +115,7 @@ const Seeds = () => {
   };
 
   const handleLogin = () => {
-    router.push({ pathname: '/login' });
+    router.push({ pathname: "/login" });
   };
 
   // OPEN DETAILS: receives full product object (formatted item)
@@ -129,17 +129,23 @@ const Seeds = () => {
     const productId = product.raw?._id || product.id || product.raw?.id;
 
     try {
-      router.push({ pathname: '/ViewProduct', params: {
-        productId,
-        product: product.raw ?? product,
-      } });
+      router.push({
+        pathname: "/ViewProduct",
+        params: {
+          productId,
+          product: product.raw ?? product,
+        },
+      });
     } catch (e1) {
       console.error("Navigation primary route failed:", e1);
       try {
-        router.push({ pathname: '/ViewOrderProduct', params: {
-          productId,
-          product: product.raw ?? product,
-        } });
+        router.push({
+          pathname: "/ViewOrderProduct",
+          params: {
+            productId,
+            product: product.raw ?? product,
+          },
+        });
       } catch (e2) {
         console.error("Navigation fallback failed:", e2);
         Alert.alert(
@@ -156,7 +162,9 @@ const Seeds = () => {
       <View style={{ marginVertical: 10 }}>
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Seeds</Text>
-          <TouchableOpacity onPress={() => router.push({ pathname: '/AllSeeds' })}>
+          <TouchableOpacity
+            onPress={() => router.push({ pathname: "/AllSeeds" })}
+          >
             <Text style={styles.link}>View All</Text>
           </TouchableOpacity>
         </View>
@@ -174,7 +182,9 @@ const Seeds = () => {
       <View style={{ marginVertical: 10 }}>
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Seeds</Text>
-          <TouchableOpacity onPress={() => router.push({ pathname: '/AllSeeds' })}>
+          <TouchableOpacity
+            onPress={() => router.push({ pathname: "/AllSeeds" })}
+          >
             <Text style={styles.link}>View All</Text>
           </TouchableOpacity>
         </View>
@@ -212,7 +222,7 @@ const Seeds = () => {
             alignItems: "center",
             gap: 5,
           }}
-          onPress={() => router.push({ pathname: '/ViewAllSeeds' })}
+          onPress={() => router.push({ pathname: "/ViewAllSeeds" })}
         >
           <Text style={styles.link}>See All</Text>
           <Image source={require("../../assets/via-farm-img/icons/see.png")} />

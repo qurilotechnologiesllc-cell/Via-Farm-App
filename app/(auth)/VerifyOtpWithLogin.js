@@ -1,6 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useRef, useState } from "react";
 import {
   Alert,
@@ -17,10 +16,11 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getFetchAuthErrorMessage } from "@/utility/authApiError";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
-import { getAuthenticatedRoute } from "../utility/authRouting";
+import { getAuthenticatedRoute } from "@/utility/authRouting";
 
-const API_BASE = "https://vi-farm-backend.onrender.com/api/auth";
+const API_BASE = "https://api.viafarm.in/api/auth";
 
 const VerifyOtpWithLogin = () => {
   const [otp, setOtp] = useState(["", "", "", ""]);
@@ -29,7 +29,7 @@ const VerifyOtpWithLogin = () => {
   const [timer, setTimer] = useState(60);
   const router = useRouter();
   const params = useLocalSearchParams();
-  const mobileNumber = String(route.params?.mobileNumber || "").trim();
+  const mobileNumber = String(params.mobileNumber || "").trim();
   const otpInputs = useRef([]);
 
   // Timer for resend OTP
@@ -155,7 +155,11 @@ const VerifyOtpWithLogin = () => {
 
       Alert.alert(
         "Error",
-        data?.message || `OTP verification failed. Status: ${response.status}`,
+        getFetchAuthErrorMessage(
+          response.status,
+          data,
+          `OTP verification failed. Status: ${response.status}`,
+        ),
       );
     } catch (error) {
       console.error("OTP verification error:", error);
@@ -193,7 +197,7 @@ const VerifyOtpWithLogin = () => {
       clearTimeout(timeoutId);
       const data = await parseJsonResponse(response);
 
-      if (response.ok) {
+      if (response.ok && data?.status !== "error") {
         Alert.alert(
           "Success",
           data?.message || "OTP has been resent to your mobile number",
@@ -202,7 +206,14 @@ const VerifyOtpWithLogin = () => {
         setOtp(["", "", "", ""]);
         otpInputs.current[0]?.focus();
       } else {
-        Alert.alert("Error", data?.message || "Failed to resend OTP");
+        Alert.alert(
+          "Error",
+          getFetchAuthErrorMessage(
+            response.status,
+            data,
+            "Failed to resend OTP",
+          ),
+        );
       }
     } catch (error) {
       console.error("Resend OTP error:", error);

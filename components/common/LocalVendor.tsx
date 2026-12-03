@@ -1,8 +1,8 @@
 import { moderateScale, normalizeFont } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import ProfileCard from "../common/VendorsCard";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 const normalizeCategoryArray = (catField) => {
@@ -105,11 +105,11 @@ const FreshVendor = () => {
   const openVendorDetails = (vendor) => {
     const vendorId = vendor?.id || vendor?._id || vendor?.raw?.id;
     if (!vendorId) return;
-    router.push({ pathname: '/VendorsDetails', params: { vendorId, vendor } });
+    router.push({ pathname: "/VendorsDetails", params: { vendorId, vendor } });
   };
 
   const AllVendor = () => {
-    router.push({ pathname: '/VendorsSeeAll' });
+    router.push({ pathname: "/VendorsSeeAll" });
   };
 
   if (loading) {

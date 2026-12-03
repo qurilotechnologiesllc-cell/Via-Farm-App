@@ -1,6 +1,6 @@
 import Card from "@/components/common/card";
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -13,7 +13,7 @@ import {
 
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 const CategoryCard = () => {
   const [categories, setCategories] = useState<
@@ -22,7 +22,7 @@ const CategoryCard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const navigation: any = useNavigation();
+  const router = useRouter();
 
   const fetchCategories = async () => {
     try {
@@ -94,9 +94,12 @@ const CategoryCard = () => {
   // Handle Category Card Press
   const handleCategoryPress = (categoryId: string, categoryName: string) => {
     try {
-      router.push({ pathname: '/CategoryVIewAllProduct', params: {
-        categoryId: String(categoryId }),
-        categoryName: categoryName,
+      router.push({
+        pathname: "/CategoryVIewAllProduct",
+        params: {
+          categoryId: String(categoryId),
+          categoryName: categoryName,
+        },
       });
     } catch (err) {
       console.error("❌ Navigation error:", err);
@@ -106,7 +109,7 @@ const CategoryCard = () => {
 
   const gotoAllCategory = () => {
     try {
-      router.push({ pathname: '/category' });
+      router.push({ pathname: "/category" });
     } catch (err) {
       console.error("Navigation error:", err);
       Alert.alert("Error", "Unable to navigate to all categories.");

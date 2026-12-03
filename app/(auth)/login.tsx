@@ -1,8 +1,6 @@
-
-
 // app/screens/LoginScreen.jsx
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "expo-router";
+import { useRouter } from "expo-router";
 import { useContext, useState } from "react";
 import {
   Alert,
@@ -19,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getAuthErrorInfo } from "@/utility/authApiError";
 import { AuthContext } from "../context/AuthContext";
 import {
   isIOS,
@@ -27,12 +26,12 @@ import {
   scale,
   verticalScale,
 } from "../Responsive";
-import { saveToken } from "../utility/Storage";
+import { saveToken } from "@/utility/Storage";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [mobile, setMobile] = useState("9696340330");
-  const [password, setPassword] = useState("mmmmmm");
+  const [mobile, setMobile] = useState("7777777777");
+  const [password, setPassword] = useState("12345678");
   const { login } = useContext(AuthContext);
 
   const handleLogin = async () => {
@@ -52,38 +51,29 @@ export default function LoginScreen() {
     try {
       const response = await login(mobile, password);
 
-      if (response.status === "success") {
+      if (response?.status === "success") {
         saveToken(response?.data?.token);
         const userRole = response.data?.user?.role;
 
         if (userRole === "Vendor") {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: "(vendors)" }],
-          });
+          router.replace("/(vendors)");
         } else if (userRole === "Buyer") {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: "(tabs)" }],
-          });
+          router.replace("/(tabs)");
         } else {
           Alert.alert("Error", "Invalid user role");
         }
       } else {
-        Alert.alert("Error", response.message || "Invalid credentials");
+        Alert.alert("Error", response?.message || "Invalid credentials");
       }
     } catch (err) {
-      console.error("Login error:", err);
-      Alert.alert(
-        "Error",
-        err?.response?.data?.message || "Something went wrong, try again later",
-      );
+      const info = getAuthErrorInfo(err, "Something went wrong, try again later");
+      Alert.alert("Error", info.message);
     }
   };
 
-  const handleOtpLogin = () => router.push({ pathname: '/loginWithOtp' });
-  const ForgetPassword = () => router.push({ pathname: '/forget-password' });
-  const registerNew = () => router.push({ pathname: '/register' });
+  const handleOtpLogin = () => router.push({ pathname: "/loginWithOtp" });
+  const ForgetPassword = () => router.push({ pathname: "/forget-password" });
+  const registerNew = () => router.push({ pathname: "/register" });
 
   return (
     <SafeAreaView style={styles.container}>

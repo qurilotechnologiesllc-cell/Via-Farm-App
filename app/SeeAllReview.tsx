@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter, useNavigation } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import {
   FlatList,
@@ -16,7 +16,12 @@ import { moderateScale, normalizeFont, scale } from './Responsive';
 const SeeAllReview = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const { vendor, reviews } = (route.params || {}) as any;
+  const parseParam = (value: string | string[] | undefined, fallback: any) => {
+    try { return value ? JSON.parse(Array.isArray(value) ? value[0] : value) : fallback; }
+    catch { return fallback; }
+  };
+  const vendor = parseParam(params.vendor, null);
+  const reviews = parseParam(params.reviews, []);
 
   if (!vendor) return <Text style={{ padding: 16 }}>No vendor data found</Text>;
 

@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -18,7 +18,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ----------------- ProductCard -----------------
 const ProductCard = ({
@@ -435,7 +435,6 @@ const ViewAllFruits = () => {
             cartItemId: response.data.data?._id || productId,
           },
         }));
-        Alert.alert("Success", "Added to cart!");
       }
     } catch (error) {
       console.error("Error adding to cart:", error);
@@ -511,7 +510,7 @@ const ViewAllFruits = () => {
         Alert.alert("Error", "Product id missing");
         return;
       }
-      router.push({ pathname: '/ViewProduct', params: { productId, product } });
+      router.push({ pathname: "/ViewProduct", params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert(

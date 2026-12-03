@@ -1,9 +1,9 @@
 // CategoryViewAllProduct.tsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -26,7 +26,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import LocalVendor from "../components/common/LocalVendor";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const { width } = Dimensions.get("window");
 
 /* ---------------------------
@@ -393,10 +393,17 @@ const ProductCard = ({
    --------------------------- */
 const CategoryViewAllProduct = () => {
   const router = useRouter();
-  const params = useLocalSearchParams();
+  const params = useLocalSearchParams<{
+    categoryName?: string | string[];
+    categoryId?: string | string[];
+  }>();
 
-  const categoryName = route.params?.categoryName || "Products";
-  const categoryId = route.params?.categoryId;
+  const categoryName = (Array.isArray(params.categoryName)
+    ? params.categoryName[0]
+    : params.categoryName) || "Products";
+  const categoryId = Array.isArray(params.categoryId)
+    ? params.categoryId[0]
+    : params.categoryId;
 
   const [allCategories, setAllCategories] = useState([]);
   const [categoryProducts, setCategoryProducts] = useState([]);
@@ -859,7 +866,7 @@ const CategoryViewAllProduct = () => {
         Alert.alert("Error", "Product id missing");
         return;
       }
-      router.push({ pathname: '/ViewProduct', params: { productId, product } });
+      router.push({ pathname: "/ViewProduct", params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert("Navigation Error", "Could not open product details.");
@@ -980,7 +987,7 @@ const CategoryViewAllProduct = () => {
                   allowFontScaling={false}
                   style={{ color: "#444", fontSize: normalizeFont(14) }}
                 >
-                  No products match "{query}"
+                  No products match &quot;{query}&quot;
                 </Text>
               </View>
             ) : (

@@ -2,7 +2,7 @@ import { AuthContext } from "@/app/context/AuthContext";
 import {
   createLocationPayload,
   normalizeReverseGeocodeAddress,
-} from "@/app/utils/locationAddress";
+} from "@/utils/locationAddress";
 import LocationPickerFields from "@/components/common/LocationPickerFields";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -48,7 +48,7 @@ const normalizeFont = (size) => {
 };
 
 const { width } = Dimensions.get("window");
-const API_BASE_URL = "https://vi-farm-backend.onrender.com";
+const API_BASE_URL = "https://api.viafarm.in";
 
 export default function HeaderDesign({ autoOpenLocationModal = false }) {
   const [searchText, setSearchText] = useState("");
@@ -488,7 +488,7 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
     buyerLocation,
     fetchBuyerAddress,
     fetchBuyerLocation,
-    updateBuyerLocationState,
+    updateBuyerLocation,
   } = useContext(AuthContext);
   const profilePicture = user?.profilePicture || user?.profileImage || null;
 
@@ -562,52 +562,9 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
         longitude: parseFloat(String(formData.longitude || 0)),
       });
 
-      const requestConfig = {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        timeout: 15000,
-      };
-
-      const updateBuyerLocation = () =>
-        axios.put(`${API_BASE_URL}/api/buyer/location`, payload, requestConfig);
-
-      let res;
-      try {
-        res = await updateBuyerLocation();
-      } catch (error) {
-        const isMissingAddress =
-          axios.isAxiosError(error) && error.response?.status === 404;
-
-        if (!isMissingAddress) {
-          throw error;
-        }
-
-        await axios.post(
-          `${API_BASE_URL}/api/buyer/addresses`,
-          {
-            ...payload,
-            name: "Home",
-            mobileNumber: user?.mobileNumber || user?.phone || "",
-            isDefault: true,
-          },
-          requestConfig,
-        );
-
-        res = await updateBuyerLocation();
-      }
-
-      if (res.data && res.data.success) {
-        if (typeof updateBuyerLocationState === "function") {
-          await updateBuyerLocationState(res.data);
-        }
-        if (typeof fetchBuyerAddress === "function") await fetchBuyerAddress();
-        closeAddressModal();
-        Alert.alert("Success", "Location updated successfully!");
-      } else {
-        Alert.alert("Error", res.data?.message || "Failed to update location");
-      }
+      await updateBuyerLocation(payload);
+      closeAddressModal();
+      Alert.alert("Success", "Location updated successfully!");
     } catch (error) {
       console.error("Update Buyer Location Error:", error);
       let errorMessage = "Failed to update location. Please try again.";

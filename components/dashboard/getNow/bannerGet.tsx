@@ -1,6 +1,6 @@
 import { moderateScale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import PromoCard from "../../common/PromCard";
 
-const BASE_URL = "https://vi-farm-backend.onrender.com";
+const BASE_URL = "https://api.viafarm.in";
 const ENDPOINT =
   "/api/admin/public/manage-app/banners/placement/HomePageBottomPromo";
 

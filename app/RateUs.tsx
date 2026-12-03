@@ -1,5 +1,4 @@
-import { useNavigation } from "expo-router";
-import { goBack } from "expo-router/build/global-state/routing";
+import { useRouter } from "expo-router";
 import React from "react";
 import {
   Alert,
@@ -37,7 +36,7 @@ const RateUs = () => {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={goBack}
+          onPress={() => router.back()}
         >
           <Image source={require("../assets/via-farm-img/icons/groupArrow.png")} style={{width:scale(32),height:scale(32)}} />
         </TouchableOpacity>

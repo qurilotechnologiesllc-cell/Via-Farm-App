@@ -1,9 +1,9 @@
 // screens/.../SmartPicks.js  (replace your current file with this)
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -23,7 +23,7 @@ import {
 } from "react-native";
 import ProductCard from "../../../components/common/ProductCard";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const ENDPOINT = "/api/buyer/smart-picks";
 const WISHLIST_ADD_ENDPOINT = "/api/buyer/wishlist/add";
 const WISHLIST_REMOVE_ENDPOINT = "/api/buyer/wishlist";
@@ -672,16 +672,19 @@ const SmartPicks = () => {
   const handleCardPress = useCallback(
     (productId, item) => {
       try {
-        router.push({ pathname: '/ViewProduct', params: {
-          productId: String(productId }),
-          product: item,
+        router.push({
+          pathname: "/ViewProduct",
+          params: {
+            productId: String(productId),
+            product: item,
+          },
         });
       } catch (err) {
         console.error("Navigation error to ViewProduct:", err);
         Alert.alert("Error", "Unable to open product details.");
       }
     },
-    [navigation],
+    [router],
   );
 
   const handleFavoritePress = useCallback(

@@ -1,3 +1,5 @@
+export { default } from "./profile";
+
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import axios from 'axios';
 // import React, { useState } from 'react';
@@ -15,7 +17,7 @@
 // } from 'react-native';
 
 // // Define your API base URL
-// const API_BASE = 'https://vi-farm-backend.onrender.comapi/auth';
+// const API_BASE = 'https://api.viafarm.inapi/auth';
 
 // interface ProfileData {
 //   name: string;

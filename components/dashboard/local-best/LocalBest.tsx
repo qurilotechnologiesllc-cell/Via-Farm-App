@@ -1,8 +1,8 @@
 // LocalBest_responsive.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { useNavigation } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -16,7 +16,7 @@ import {
   View,
 } from "react-native";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ---------- Responsive helpers ----------
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -127,7 +127,7 @@ const LocalBest = () => {
   };
 
   const handleLogin = () => {
-    router.push({ pathname: '/login' });
+    router.push({ pathname: "/login" });
   };
 
   const openProductDetails = (product) => {
@@ -136,7 +136,7 @@ const LocalBest = () => {
       console.warn("openProductDetails: missing product id", product);
       return;
     }
-    router.push({ pathname: '/ViewProduct', params: { productId, product } });
+    router.push({ pathname: "/ViewProduct", params: { productId, product } });
   };
 
   // Loading
@@ -149,7 +149,7 @@ const LocalBest = () => {
           </Text>
           <TouchableOpacity
             style={styles.seeButton}
-            onPress={() => router.push({ pathname: '/LocalBestView' })}
+            onPress={() => router.push({ pathname: "/LocalBestView" })}
           >
             <Image
               source={require("../../../assets/via-farm-img/icons/see.png")}
@@ -186,7 +186,7 @@ const LocalBest = () => {
           </Text>
           <TouchableOpacity
             style={styles.seeButton}
-            onPress={() => router.push({ pathname: '/LocalBestView' })}
+            onPress={() => router.push({ pathname: "/LocalBestView" })}
           >
             <Image
               source={require("../../../assets/via-farm-img/icons/see.png")}
@@ -234,7 +234,7 @@ const LocalBest = () => {
         </Text>
         <TouchableOpacity
           style={styles.seeButton}
-          onPress={() => router.push({ pathname: '/LocalBestView' })}
+          onPress={() => router.push({ pathname: "/LocalBestView" })}
         >
           <Text allowFontScaling={false} style={styles.link}>
             See All

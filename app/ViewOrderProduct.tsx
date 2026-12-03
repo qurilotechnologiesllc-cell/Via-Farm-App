@@ -2,9 +2,9 @@ import SuggestionCard from "@/components/myCard/SuggestionCard";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { goBack, navigate } from "expo-router/build/global-state/routing";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -24,7 +24,7 @@ import Responsive from "./Responsive";
 
 const { moderateScale, scale, verticalScale, normalizeFont } = Responsive;
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const { width: SCREEN_W } = Dimensions.get("window");
 
 const scaleFont = (size) => {
@@ -38,7 +38,6 @@ const scaleFont = (size) => {
 
 export default function ProductDetailScreen() {
   const { productId } = useLocalSearchParams();
-  const router = useRouter();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -116,63 +115,30 @@ export default function ProductDetailScreen() {
         return;
       }
 
-      console.log("Fetching addresses...");
       const res = await axios.get(`${API_BASE}/api/buyer/addresses`, {
         headers: { Authorization: `Bearer ${token}` },
         timeout: 10000,
       });
 
-      console.log("Addresses API response:", res.data);
-
-      if (res.data?.success && res.data?.addresses) {
-        const formattedAddresses = res.data.addresses.map((addr) => ({
-          ...addr,
-          formattedAddress: formatAddress(addr),
-        }));
-        setAddresses(formattedAddresses);
-        try {
-          console.log("Fetching selected delivery address...");
-          const selectedRes = await axios.post(
-            `${API_BASE}/api/buyer/delivery/address`,
-            {
-              headers: { Authorization: `Bearer ${token}` },
-              timeout: 10000,
-            },
-          );
-
-          console.log("Selected address API response:", selectedRes.data);
-
-          if (selectedRes.data?.success && selectedRes.data?.addressId) {
-            const selectedAddr = formattedAddresses.find(
-              (addr) => addr._id === selectedRes.data.addressId,
-            );
-            if (selectedAddr) {
-              console.log("Found selected address from API:", selectedAddr);
-              setSelectedAddress(selectedAddr);
-              return;
-            }
-          }
-        } catch (err) {
-          console.log(
-            "Error fetching selected address or no selected address found:",
-            err?.response?.data ?? err.message,
-          );
-        }
-        const defaultAddress = formattedAddresses.find(
-          (addr) => addr.isDefault,
-        );
-        if (defaultAddress) {
-          console.log("Using default address:", defaultAddress);
-          setSelectedAddress(defaultAddress);
-        } else if (formattedAddresses.length > 0) {
-          console.log("Using first address:", formattedAddresses[0]);
-          setSelectedAddress(formattedAddresses[0]);
-        } else {
-          console.log("No addresses found");
-        }
-      } else {
-        console.log("No addresses data in response");
+      if (!res.data?.success || !Array.isArray(res.data.addresses)) {
+        showMessage("Failed to load addresses");
+        return;
       }
+
+      const formattedAddresses = res.data.addresses
+        .filter((addr) => addr && typeof (addr.id || addr._id) === "string")
+        .map((addr) => ({
+          ...addr,
+          _id: addr.id || addr._id,
+          formattedAddress: addr.formattedAddress || formatAddress(addr),
+        }));
+
+      setAddresses(formattedAddresses);
+      setSelectedAddress(
+        formattedAddresses.find((addr) => addr.isDefault) ??
+          formattedAddresses[0] ??
+          null,
+      );
     } catch (err) {
       console.error(
         "fetchAddresses error:",
@@ -291,11 +257,6 @@ export default function ProductDetailScreen() {
           setRecommended(res.data.data.recommendedProducts ?? []);
           setReviews(res.data.data.reviews?.list ?? []);
 
-          // Fetch addresses after product is loaded
-          if (token) {
-            await fetchAddresses();
-          }
-
           // Set shipping address if available from product response
           if (res.data.data.buyer?.address) {
             const buyerAddress = res.data.data.buyer.address;
@@ -311,12 +272,13 @@ export default function ProductDetailScreen() {
           }
 
           if (token) {
+            await fetchAddresses();
             await checkCartWishlist(p._id, token);
             await fetchCartCount(); // Fetch cart count
           }
         } else {
           showMessage("Product not found");
-          navigation.back?.();
+          router.back();
         }
       } catch (err) {
         console.error(
@@ -324,12 +286,12 @@ export default function ProductDetailScreen() {
           err?.response?.data ?? err.message,
         );
         showMessage("Failed to load product");
-        navigation.back?.();
+        router.back();
       } finally {
         setLoading(false);
       }
     },
-    [navigation, pincode, fetchAddresses],
+    [router, pincode, fetchAddresses],
   );
 
   useEffect(() => {
@@ -510,7 +472,6 @@ export default function ProductDetailScreen() {
           console.warn("fetchCartCount error:", e);
         }
 
-        showMessage(res.data.message || "Added to cart successfully!");
         return true;
       } else {
         showMessage(res.data?.message || "Failed to add to cart");
@@ -691,15 +652,15 @@ export default function ProductDetailScreen() {
   };
 
   const openVendorMap = () => {
-    router.push({ pathname: '/map' });
+    router.push({ pathname: "/map" });
   };
 
   const openRecommended = (id) => {
     if (!id) return;
-    navigation.push?.({
+    router.push({
       pathname: "/ViewOrderProduct",
       params: { productId: id },
-    }) || navigation.navigate?.("ViewOrderProduct", { productId: id });
+    });
   };
 
   const openVendorDetails = () => {
@@ -709,7 +670,7 @@ export default function ProductDetailScreen() {
       showMessage("Vendor not available");
       return;
     }
-    navigation.navigate?.("VendorsDetails", { vendorId: vid });
+    router.push({ pathname: "/VendorsDetails", params: { vendorId: vid } });
   };
 
   // --- Modal handlers ---
@@ -758,11 +719,11 @@ export default function ProductDetailScreen() {
   };
 
   const headerWishlistPress = () => {
-    router.push({ pathname: '/wishlist' });
+    router.push({ pathname: "/wishlist" });
   };
 
   const headerCartPress = () => {
-    router.push({ pathname: '/OnlyRoutingCart' });
+    router.push({ pathname: "/OnlyRoutingCart" });
   };
 
   // Fetch wishlist count
@@ -1138,9 +1099,12 @@ export default function ProductDetailScreen() {
               </Text>
               <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate?.("SeeAllReview", {
-                    vendor,
-                    reviews,
+                  router.push({
+                    pathname: "/SeeAllReview",
+                    params: {
+                      vendor: JSON.stringify(vendor),
+                      reviews: JSON.stringify(reviews),
+                    },
                   })
                 }
                 style={{
@@ -2037,7 +2001,7 @@ const modalStyles = StyleSheet.create({
 // } from 'react-native';
 // import { SafeAreaView } from 'react-native-safe-area-context';
 
-// const API_BASE = 'https://vi-farm-backend.onrender.com';
+// const API_BASE = 'https://api.viafarm.in';
 
 // // --- UPDATED PickupLocationCard Component ---
 // const PickupLocationCard = ({ vendorAddress, distance, onPressNavigation }) => {

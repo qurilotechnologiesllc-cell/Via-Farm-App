@@ -2,7 +2,7 @@ import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { BarChart } from "react-native-gifted-charts";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const API_ENDPOINT = "/api/vendor/dashboard-analytics";
 
 const Chart = () => {

@@ -1,8 +1,8 @@
 // ViewAllFressPop.tsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
+import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -26,7 +26,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import FreshVendor from "../components/common/FreshVendor";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const { width } = Dimensions.get("window");
 
 /* ---------------------------
@@ -814,7 +814,7 @@ const ViewAllFressPop = () => {
         Alert.alert("Error", "Product id missing");
         return;
       }
-      router.push({ pathname: '/ViewProduct', params: { productId, product } });
+      router.push({ pathname: "/ViewProduct", params: { productId, product } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert(

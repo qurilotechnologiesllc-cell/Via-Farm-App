@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import axios from "axios";
-import { useNavigation } from "expo-router";
+import { useRouter } from "expo-router";
 import { goBack } from "expo-router/build/global-state/routing";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -29,7 +29,7 @@ import SuggestionCard from "../myCard/RelatedProduct";
 
 const { width, height } = Dimensions.get("window");
 
-const BASE_URL = "https://vi-farm-backend.onrender.com";
+const BASE_URL = "https://api.viafarm.in";
 const GET_CART_ENDPOINT = "/api/buyer/cart";
 const ADD_UPDATE_CART_ENDPOINT = "/api/buyer/cart/add";
 const DELETE_CART_ITEM_ENDPOINT = "/api/buyer/cart/";
@@ -48,9 +48,13 @@ const MyCart = () => {
   const [vendors, setVendors] = useState([]);
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedVendorId, setSelectedVendorId] = useState(null);
+  const [confirmedVendorId, setConfirmedVendorId] = useState<string | null>(null);
   const [selectedVendorItems, setSelectedVendorItems] = useState([]);
   const [selectedVendorDetails, setSelectedVendorDetails] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectingVendor, setSelectingVendor] = useState(false);
+  const vendorSelectionPending = useRef(false);
+  const cartRequestId = useRef(0);
   const [slot, setSlot] = useState({ date: "", startTime: "", endTime: "" });
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showStartTimePicker, setShowStartTimePicker] = useState(false);
@@ -70,7 +74,17 @@ const MyCart = () => {
 
   // Modal state (delivery/payment)
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOption, setSelectedOption] = useState<"pickup" | "delivery">("pickup");
+  const [deliveryAddresses, setDeliveryAddresses] = useState<
+    { id: string; formattedAddress: string }[]
+  >([]);
+  const [deliveryAddressId, setDeliveryAddressId] = useState("");
+  const [loadingAddresses, setLoadingAddresses] = useState(false);
+  const [addressLoadError, setAddressLoadError] = useState(false);
+  const addressRequestId = useRef(0);
+  const [submittingCheckout, setSubmittingCheckout] = useState(false);
+  const checkoutPending = useRef(false);
+  const isDelivery = selectedOption === "delivery";
   const slideAnim = useRef(new Animated.Value(300)).current;
 
   const [pickupModalVisible, setPickupModalVisible] = useState(false);
@@ -115,26 +129,18 @@ const MyCart = () => {
   };
 
   const selectVendor = async (vendorId) => {
-    setSelectedVendorId(vendorId);
-    persistSelectedVendorId(vendorId);
-    const localVendor = vendors.find((v) => String(v.id) === String(vendorId));
-    if (localVendor) {
-      setSelectedVendor(localVendor);
-      setSelectedVendorDetails(localVendor);
-      setSelectedVendorItems(localVendor.items || []);
-      setPriceDetails(
-        localVendor.priceDetails || {
-          totalMRP: 0,
-          couponDiscount: 0,
-          deliveryCharge: 0,
-          totalAmount: 0,
-        },
-      );
-    }
+    const vendor = vendors.find((entry) => entry.id === vendorId);
+    if (!vendor) return false;
+    if (vendorSelectionPending.current || vendorId === "unknown_vendor") return false;
+    vendorSelectionPending.current = true;
+    setSelectingVendor(true);
 
     try {
       const token = authToken || (await getAuthToken());
-      if (!token) return;
+      if (!token) {
+        Alert.alert("Login required", "Please log in to select a vendor.");
+        return false;
+      }
       const res = await fetch(`${BASE_URL}${SELECT_VENDOR_ENDPOINT}`, {
         method: "POST",
         headers: {
@@ -147,20 +153,35 @@ const MyCart = () => {
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) {
-        console.warn(
-          "Failed to select vendor on server:",
-          json?.message || res.status,
-        );
+      if (!res.ok || json.success === false) {
+        Alert.alert("Could not select vendor", json.message || "Please try again.");
+        return false;
       }
+
+      await persistSelectedVendorId(vendorId);
+      setConfirmedVendorId(String(vendor.id));
+      setSelectedVendor(vendor);
+      setSelectedVendorId(vendor.id);
+      setSelectedVendorDetails(vendor);
+      setSelectedVendorItems(vendor.items);
+      setPriceDetails(vendor.priceDetails);
+      return true;
     } catch (error) {
       console.error("Select Vendor Error:", error);
+      Alert.alert("Could not select vendor", "Please try again.");
+      return false;
+    } finally {
+      vendorSelectionPending.current = false;
+      setSelectingVendor(false);
     }
   };
 
   const fetchCartItems = useCallback(
     async (tokenArg) => {
+      if (vendorSelectionPending.current) return;
+      const requestId = ++cartRequestId.current;
       const token = tokenArg ?? (await getAuthToken());
+      if (requestId !== cartRequestId.current) return;
       if (!token) {
         setLoading(false);
         return;
@@ -172,6 +193,7 @@ const MyCart = () => {
           headers: { Authorization: `Bearer ${token}` },
         });
         const json = await res.json().catch(() => ({}));
+        if (requestId !== cartRequestId.current) return;
         // Defensive checks
         if (res.ok && json?.success) {
           const items =
@@ -181,7 +203,9 @@ const MyCart = () => {
 
           items.forEach((item) => {
             const vendor = item.vendor || {};
-            const vendorId = vendor.id || vendor._id || "unknown_vendor";
+            const vendorId =
+              (typeof vendor === "string" ? vendor : vendor.id || vendor._id) ||
+              "unknown_vendor";
             if (!vendorsMap.has(vendorId)) {
               vendorsMap.set(vendorId, {
                 id: vendorId,
@@ -248,41 +272,34 @@ const MyCart = () => {
           });
 
           const vendorsArray = Array.from(vendorsMap.values());
+          const savedSelections = json.data?.selectedVendors;
+          const selectedIds = Array.isArray(savedSelections)
+            ? savedSelections.map((id) => String(id?._id ?? id?.id ?? id))
+            : [];
+          const selectedVendors = vendorsArray.filter((vendor) =>
+            selectedIds.includes(String(vendor.id)),
+          );
+          const preferred = await AsyncStorage.getItem(SELECTED_VENDOR_KEY);
+          if (requestId !== cartRequestId.current) return;
           setVendors(vendorsArray);
-          let toSelect = null;
+          const toSelect =
+            selectedVendors.find((vendor) => String(vendor.id) === preferred) ??
+            selectedVendors[0] ??
+            vendorsArray.find((vendor) => String(vendor.id) === preferred) ??
+            vendorsArray[0];
 
-          const persisted = await AsyncStorage.getItem(SELECTED_VENDOR_KEY);
-          if (persisted) {
-            toSelect = vendorsArray.find(
-              (v) => String(v.id) === String(persisted),
-            );
-          }
-          if (!toSelect && selectedVendorId) {
-            toSelect = vendorsArray.find(
-              (v) => String(v.id) === String(selectedVendorId),
-            );
-          }
-
-          if (!toSelect) {
-            const selectedVendorIds =
-              json.data && Array.isArray(json.data.selectedVendors)
-                ? json.data.selectedVendors
-                : [];
-            if (selectedVendorIds.length > 0) {
-              toSelect = vendorsArray.find(
-                (v) => v.id === selectedVendorIds[0],
-              );
+          setConfirmedVendorId((previous) => {
+            if (!toSelect) return null;
+            const vendorId = String(toSelect.id);
+            if (Array.isArray(savedSelections)) {
+              return selectedIds.includes(vendorId) ? vendorId : null;
             }
-          }
-
-          if (!toSelect && vendorsArray.length > 0) {
-            toSelect = vendorsArray[0];
-          }
+            return previous === vendorId ? previous : null;
+          });
 
           if (toSelect) {
             setSelectedVendor(toSelect);
             setSelectedVendorId(toSelect.id);
-            persistSelectedVendorId(toSelect.id);
             setSelectedVendorDetails(toSelect);
             setSelectedVendorItems(toSelect.items || []);
             setPriceDetails(
@@ -294,7 +311,7 @@ const MyCart = () => {
               },
             );
           } else {
-            // no vendors
+            setSelectedVendorId(null);
             setSelectedVendor(null);
             setSelectedVendorItems([]);
             setSelectedVendorDetails(null);
@@ -319,6 +336,7 @@ const MyCart = () => {
           });
         }
       } catch (error) {
+        if (requestId !== cartRequestId.current) return;
         console.error("Fetch Cart Error:", error);
         setVendors([]);
         setSelectedVendor(null);
@@ -331,10 +349,10 @@ const MyCart = () => {
           totalAmount: 0,
         });
       } finally {
-        setLoading(false);
+        if (requestId === cartRequestId.current) setLoading(false);
       }
     },
-    [selectedVendorId],
+    [],
   );
 
   // fetch highlighted coupons
@@ -623,12 +641,9 @@ const MyCart = () => {
 
   const handleDateChange = (event, date) => {
     if (event?.type === "set" && date) {
-      const formattedDate = date.toLocaleDateString("en-IN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-      setSlot({ ...slot, date: formattedDate });
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      setSlot((previous) => ({ ...previous, date: `${date.getFullYear()}-${month}-${day}` }));
       setSelectedDate(date);
     }
     setShowDatePicker(false);
@@ -650,8 +665,10 @@ const MyCart = () => {
 
   const handleStartTimeChange = (event, time) => {
     if (event?.type === "set" && time) {
-      const formattedTime = convertTo12Hour(time, startAMPM);
-      setSlot({ ...slot, startTime: formattedTime });
+      const period = time.getHours() >= 12 ? "PM" : "AM";
+      setStartAMPM(period);
+      const formattedTime = convertTo12Hour(time, period);
+      setSlot((previous) => ({ ...previous, startTime: formattedTime }));
       setSelectedStartTime(time);
     }
     setShowStartTimePicker(false);
@@ -659,8 +676,10 @@ const MyCart = () => {
 
   const handleEndTimeChange = (event, time) => {
     if (event?.type === "set" && time) {
-      const formattedTime = convertTo12Hour(time, endAMPM);
-      setSlot({ ...slot, endTime: formattedTime });
+      const period = time.getHours() >= 12 ? "PM" : "AM";
+      setEndAMPM(period);
+      const formattedTime = convertTo12Hour(time, period);
+      setSlot((previous) => ({ ...previous, endTime: formattedTime }));
       setSelectedEndTime(time);
     }
     setShowEndTimePicker(false);
@@ -717,7 +736,9 @@ const MyCart = () => {
   });
 
   const pickupPanResponder = PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: (_, gesture) =>
+      !checkoutPending.current && gesture.dy > 12 &&
+      Math.abs(gesture.dy) > Math.abs(gesture.dx),
     onPanResponderMove: (evt, gestureState) => {
       if (gestureState.dy > 0) {
         pickupSlideAnim.setValue(gestureState.dy);
@@ -735,7 +756,11 @@ const MyCart = () => {
     },
   });
 
+  const canCheckout =
+    selectedVendor != null && confirmedVendorId === String(selectedVendor.id);
+
   const openModal = () => {
+    if (!canCheckout) return;
     setModalVisible(true);
     Animated.timing(slideAnim, {
       toValue: 0,
@@ -754,20 +779,44 @@ const MyCart = () => {
     });
   };
 
-  const handleOptionSelect = (option) => {
-    if (option === "pickup") {
-      openPickupModal();
-    } else {
-      router.push({ pathname: '/ReviewOrder', params: {
-        vendorId: selectedVendor?.id,
-        vendorName: selectedVendor?.name,
-        items: selectedVendorItems,
-        priceDetails: priceDetails,
-        deliveryType: "Delivery",
-      } });
-      setSelectedOption(option);
-      closeModal();
+  const fetchDeliveryAddresses = async () => {
+    const requestId = ++addressRequestId.current;
+    setLoadingAddresses(true);
+    setAddressLoadError(false);
+    setDeliveryAddresses([]);
+    setDeliveryAddressId("");
+
+    try {
+      const token = await getAuthToken();
+      if (!token) throw new Error("Please log in to load addresses.");
+      const { data } = await axios.get(`${BASE_URL}/api/buyer/addresses`, {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 10000,
+      });
+      if (!data?.success || !Array.isArray(data.addresses)) {
+        throw new Error("Could not load addresses.");
+      }
+      if (requestId !== addressRequestId.current) return;
+
+      setDeliveryAddresses(data.addresses.flatMap((address) => {
+        const id = address?.id || address?._id;
+        if (typeof id !== "string" || !id) return [];
+        const formattedAddress = address.formattedAddress ||
+          [address.houseNumber, address.street, address.locality, address.city,
+            address.state, address.pinCode].filter(Boolean).join(", ");
+        return [{ id, formattedAddress: formattedAddress || "Saved address" }];
+      }));
+    } catch {
+      if (requestId === addressRequestId.current) setAddressLoadError(true);
+    } finally {
+      if (requestId === addressRequestId.current) setLoadingAddresses(false);
     }
+  };
+
+  const handleOptionSelect = (option: "pickup" | "delivery") => {
+    setSelectedOption(option);
+    if (option === "delivery") void fetchDeliveryAddresses();
+    openPickupModal();
   };
 
   const openPickupModal = () => {
@@ -782,93 +831,141 @@ const MyCart = () => {
     }, 350);
   };
 
-  const closePickupModal = () => {
+  const closePickupModal = (afterClose?: () => void) => {
     Animated.timing(pickupSlideAnim, {
       toValue: 300,
       duration: 300,
       useNativeDriver: true,
     }).start(() => {
       setPickupModalVisible(false);
+      checkoutPending.current = false;
+      setSubmittingCheckout(false);
+      afterClose?.();
     });
   };
 
-  const handlePlaceOrderPickup = async () => {
+  const handleCheckout = async () => {
+    if (checkoutPending.current || !canCheckout || !selectedVendor) return;
+    if (isDelivery && !deliveryAddresses.some(({ id }) => id === deliveryAddressId)) {
+      Alert.alert("Address required", "Please select a delivery address.");
+      return;
+    }
     if (!slot.date || !slot.startTime || !slot.endTime) {
-      Alert.alert("Error", "Please select date and time slot");
-      return;
-    }
-    if (!paymentMethod) {
-      Alert.alert("Error", "Please select a payment method");
-      return;
-    }
-    if (!selectedVendor) {
-      Alert.alert("Error", "No vendor selected");
+      Alert.alert("Slot required", "Please select a date, start time, and end time.");
       return;
     }
 
-    const orderPayload = {
-      vendorId: selectedVendor.id,
-      deliveryType: "Pickup",
-      pickupSlot: {
-        date: slot.date,
-        startTime: slot.startTime,
-        endTime: slot.endTime,
-      },
-      couponCode: appliedCoupon?.code || "",
-      paymentMethod: paymentMethod === "online" ? "Online" : "Cash",
-      comments: "",
-      items: selectedVendorItems.map((item) => ({
-        id: item.id,
-        quantity: item.quantity,
-      })),
+    const to24Hour = (time: string, period: string) => {
+      const [hours, minutes] = time.split(" : ");
+      const hour = Number(hours) % 12 + (period === "PM" ? 12 : 0);
+      return `${String(hour).padStart(2, "0")}:${minutes}`;
+    };
+    const pickupSlot = {
+      date: slot.date,
+      startTime: to24Hour(slot.startTime, startAMPM),
+      endTime: to24Hour(slot.endTime, endAMPM),
+    };
+    if (pickupSlot.endTime <= pickupSlot.startTime) {
+      Alert.alert("Invalid slot", "End time must be after start time.");
+      return;
+    }
+
+    const preference = {
+      deliveryType: isDelivery ? "Delivery" : "Pickup",
+      addressId: isDelivery ? deliveryAddressId : "",
+      pickupSlot,
     };
 
-    if (paymentMethod === "online") {
-      closePickupModal();
-      setTimeout(() => {
-        router.push({ pathname: '/PickupOnlinePayment', params: {
-          amount: finalAmount,
-          orderPayload,
-          vendorId: selectedVendor.id,
-        } });
-      }, 300);
-      return;
-    }
-
+    checkoutPending.current = true;
+    setSubmittingCheckout(true);
+    let preferenceSaved = false;
+    let checkoutContinues = false;
     try {
-      const token = authToken || (await getAuthToken());
-      if (!token) {
-        Alert.alert("Error", "Please login to place order.");
+      const token = await getAuthToken();
+      if (!token) throw new Error("Please log in to continue checkout.");
+
+      const config = {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 10000,
+      };
+      const { data } = await axios.post(
+        `${BASE_URL}/api/buyer/delivery-type`,
+        preference,
+        config,
+      );
+      if (data?.success === false) {
+        throw new Error(data.message || "Could not save delivery preference.");
+      }
+      preferenceSaved = true;
+
+      if (isDelivery) {
+        closePickupModal(() => router.push({
+          pathname: "/ReviewOrder",
+          params: {
+            vendorId: selectedVendor.id,
+            addressId: deliveryAddressId,
+            slotDate: pickupSlot.date,
+            slotStartTime: pickupSlot.startTime,
+            slotEndTime: pickupSlot.endTime,
+          },
+        }));
+        checkoutContinues = true;
         return;
       }
 
-      const res = await fetch(`${BASE_URL}${PLACE_PICKUP_ORDER}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(orderPayload),
-      });
+      const orderPayload = {
+        vendorId: selectedVendor.id,
+        deliveryType: "Pickup",
+        pickupSlot,
+        couponCode: appliedCoupon?.code || "",
+        paymentMethod: paymentMethod === "online" ? "Online" : "Cash",
+        comments: "",
+        items: selectedVendorItems.map((item) => ({
+          id: item.id,
+          quantity: item.quantity,
+        })),
+      };
 
-      const json = await res.json().catch(() => ({}));
-
-      if (res.ok && json.success) {
-        closePickupModal();
-        setTimeout(() => {
-          setShowSuccessModal(true);
-          setTimeout(() => {
-            setShowSuccessModal(false);
-            router.push({ pathname: '/index' });
-          }, 3000);
-        }, 350);
-      } else {
-        console.warn("Place order failed:", json);
-        Alert.alert("Order Failed", json.message || "Could not place order.");
+      if (paymentMethod === "online") {
+        closePickupModal(() => router.push({
+          pathname: "/PickupOnlinePayment",
+          params: {
+            amount: finalAmount,
+            orderPayload: JSON.stringify(orderPayload),
+            vendorId: selectedVendor.id,
+          },
+        }));
+        checkoutContinues = true;
+        return;
       }
-    } catch (err) {
-      console.error("Place order error:", err);
-      Alert.alert("Error", "Network error while placing order.");
+
+      const { data: order } = await axios.post(
+        `${BASE_URL}${PLACE_PICKUP_ORDER}`,
+        orderPayload,
+        config,
+      );
+      if (!order?.success) throw new Error(order?.message || "Could not place order.");
+      closePickupModal(() => {
+        setShowSuccessModal(true);
+        setTimeout(() => {
+          setShowSuccessModal(false);
+          router.replace("/(tabs)");
+        }, 3000);
+      });
+      checkoutContinues = true;
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message
+        : error instanceof Error ? error.message : undefined;
+      Alert.alert(
+        preferenceSaved ? "Order failed" : "Could not save delivery preference",
+        message || "Please try again.",
+      );
+    } finally {
+      if (!checkoutContinues) {
+        checkoutPending.current = false;
+        setSubmittingCheckout(false);
+      }
     }
   };
 
@@ -924,10 +1021,13 @@ const MyCart = () => {
     <View style={styles.cartCard}>
       <TouchableOpacity
         onPress={() =>
-          router.push({ pathname: '/ViewProduct', params: {
-            productId: item.id,
-            product: item,
-          } })
+          router.push({
+            pathname: "/ViewProduct",
+            params: {
+              productId: item.id,
+              product: item,
+            },
+          })
         }
       >
         <Image
@@ -1000,7 +1100,7 @@ const MyCart = () => {
   );
 
   const VendorSection = ({ vendor }) => {
-    const isSelected = selectedVendor?.id === vendor.id;
+    const isSelected = confirmedVendorId === String(vendor.id);
 
     return (
       <View
@@ -1012,6 +1112,9 @@ const MyCart = () => {
         <TouchableOpacity
           style={styles.vendorHeader}
           onPress={() => selectVendor(vendor.id)}
+          disabled={loading || selectingVendor || vendor.id === "unknown_vendor"}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: isSelected }}
           activeOpacity={0.8}
         >
           <Image
@@ -1066,7 +1169,7 @@ const MyCart = () => {
       </Text>
       <TouchableOpacity
         style={styles.shopNowButton}
-        onPress={() => router.push({ pathname: '/index' })}
+        onPress={() => router.replace("/(tabs)")}
       >
         <Text allowFontScaling={false} style={styles.shopNowText}>
           Shop Now
@@ -1425,12 +1528,16 @@ const MyCart = () => {
       {/* Fixed Checkout Button - Only show if there's a selected vendor with items */}
       {selectedVendor && selectedVendorItems.length > 0 && (
         <View style={styles.checkoutContainer}>
-          <TouchableOpacity style={styles.checkoutButton} onPress={openModal}>
+          <TouchableOpacity
+            style={styles.checkoutButton}
+            onPress={openModal}
+            disabled={loading || selectingVendor || !canCheckout}
+          >
             <Image
               source={require("../../assets/via-farm-img/icons/UpArrow.png")}
             />
             <Text allowFontScaling={false} style={styles.checkoutText}>
-              Place Order for {selectedVendor?.name}
+              {canCheckout ? `Place Order for ${selectedVendor.name}` : "Select a vendor to place order"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -1441,7 +1548,7 @@ const MyCart = () => {
         visible={pickupModalVisible}
         transparent={true}
         animationType="none"
-        onRequestClose={closePickupModal}
+        onRequestClose={() => { if (!checkoutPending.current) closePickupModal(); }}
       >
         <View style={{ flex: 1, justifyContent: "flex-end" }}>
           <TouchableOpacity
@@ -1450,7 +1557,7 @@ const MyCart = () => {
               backgroundColor: "rgba(0,0,0,0.5)",
             }}
             activeOpacity={1}
-            onPress={closePickupModal}
+            onPress={() => { if (!checkoutPending.current) closePickupModal(); }}
           />
 
           <Animated.View
@@ -1466,7 +1573,7 @@ const MyCart = () => {
               maxHeight: "90%",
               transform: [{ translateY: pickupSlideAnim }],
             }}
-            {...pickupPanResponder.panHandlers}
+            {...(!submittingCheckout ? pickupPanResponder.panHandlers : {})}
           >
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={styles.dragHandle} />
@@ -1475,45 +1582,83 @@ const MyCart = () => {
                 <View style={styles.modalHeader}>
                   <TouchableOpacity
                     style={styles.backButton}
-                    onPress={closePickupModal}
+                    onPress={() => { if (!checkoutPending.current) closePickupModal(); }}
                   >
                     <Image
                       source={require("../../assets/via-farm-img/icons/groupArrow.png")}
                       style={{ width: scale(32), height: scale(32) }}
                     />
                   </TouchableOpacity>
-                  <Text allowFontScaling={false}>Pickup Location</Text>
+                  <Text allowFontScaling={false}>{isDelivery ? "Delivery Address" : "Pickup Location"}</Text>
                   <Text></Text>
                 </View>
 
-                <View style={styles.locationInfo}>
-                  <View style={styles.locationIcon}>
-                    <Image
-                      source={require("../../assets/via-farm-img/icons/loca.png")}
-                    />
+                {isDelivery ? (
+                  <View style={styles.slotSection}>
+                    {loadingAddresses && <ActivityIndicator color="#4CAF50" />}
+                    {addressLoadError && (
+                      <TouchableOpacity onPress={fetchDeliveryAddresses}>
+                        <Text>Could not load addresses. Tap to retry.</Text>
+                      </TouchableOpacity>
+                    )}
+                    {!loadingAddresses && !addressLoadError && deliveryAddresses.length === 0 && (
+                      <Text>No saved addresses. Add an address to continue.</Text>
+                    )}
+                    {deliveryAddresses.map((address) => (
+                      <TouchableOpacity
+                        key={address.id}
+                        style={styles.locationInfo}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: deliveryAddressId === address.id }}
+                        disabled={submittingCheckout}
+                        onPress={() => setDeliveryAddressId(address.id)}
+                      >
+                        <Ionicons
+                          name={deliveryAddressId === address.id ? "radio-button-on" : "radio-button-off"}
+                          size={scale(22)}
+                          color="#4CAF50"
+                        />
+                        <Text style={[styles.locationDetails, styles.locationAddress]}>
+                          {address.formattedAddress}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                    {!loadingAddresses && !addressLoadError && deliveryAddresses.length === 0 && (
+                      <TouchableOpacity onPress={() => closePickupModal(() => router.push("/AddNewAddress"))}>
+                        <Text style={styles.slotTitle}>Add New Address</Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
-                  <View style={styles.locationDetails}>
-                    <Text
-                      allowFontScaling={false}
-                      style={styles.locationAddress}
-                    >
-                      {selectedVendorDetails?.pickupLocationText ||
-                        "Loading location..."}
-                    </Text>
-                    <Text
-                      allowFontScaling={false}
-                      style={styles.locationDistance}
-                    >
-                      {selectedVendorDetails?.address?.locality ||
-                        "Location details"}
-                    </Text>
+                ) : (
+                  <View style={styles.locationInfo}>
+                    <View style={styles.locationIcon}>
+                      <Image
+                        source={require("../../assets/via-farm-img/icons/loca.png")}
+                      />
+                    </View>
+                    <View style={styles.locationDetails}>
+                      <Text
+                        allowFontScaling={false}
+                        style={styles.locationAddress}
+                      >
+                        {selectedVendorDetails?.pickupLocationText ||
+                          "Loading location..."}
+                      </Text>
+                      <Text
+                        allowFontScaling={false}
+                        style={styles.locationDistance}
+                      >
+                        {selectedVendorDetails?.address?.locality ||
+                          "Location details"}
+                      </Text>
+                    </View>
+                    <TouchableOpacity style={styles.locationButton}>
+                      <Image
+                        source={require("../../assets/via-farm-img/icons/directionLocation.png")}
+                      />
+                    </TouchableOpacity>
                   </View>
-                  <TouchableOpacity style={styles.locationButton}>
-                    <Image
-                      source={require("../../assets/via-farm-img/icons/directionLocation.png")}
-                    />
-                  </TouchableOpacity>
-                </View>
+                )}
 
                 <View style={styles.slotSection}>
                   <Text allowFontScaling={false} style={styles.slotTitle}>
@@ -1615,175 +1760,180 @@ const MyCart = () => {
                   )}
                 </View>
 
-                <View
-                  style={{
-                    paddingBottom: moderateScale(16),
-                    backgroundColor: "#fff",
-                    borderRadius: moderateScale(10),
-                  }}
-                >
-                  <Text
-                    allowFontScaling={false}
-                    style={{
-                      fontSize: normalizeFont(10),
-                      fontWeight: "600",
-                      marginBottom: moderateScale(15),
-                    }}
-                  >
-                    Payment Options
-                  </Text>
-
-                  <TouchableOpacity
-                    onPress={() => setPaymentMethod("cash")}
-                    activeOpacity={0.8}
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      paddingVertical: moderateScale(12),
-                      paddingHorizontal: moderateScale(10),
-                      borderWidth: 1,
-                      borderColor:
-                        paymentMethod === "cash" ? "#FFA500" : "#ddd",
-                      borderRadius: moderateScale(8),
-                      marginBottom: moderateScale(10),
-                      backgroundColor:
-                        paymentMethod === "cash" ? "#FFF8E1" : "#fff",
-                    }}
-                  >
-                    {/* ✅ TEXT — FULL WIDTH, NEVER CUT */}
-                    <Text
-                      allowFontScaling={false}
-                      style={{
-                        flex: 1,
-                        fontSize: normalizeFont(10),
-                        color: "#333",
-                      }}
-                    >
-                      Pay by Cash
-                    </Text>
-
-                    {/* RADIO — FIXED SIZE */}
+                {!isDelivery && (
+                  <>
                     <View
                       style={{
-                        width: scale(22),
-                        height: scale(22),
-                        borderRadius: scale(11),
-                        borderWidth: 2,
-                        borderColor:
-                          paymentMethod === "cash" ? "#FFA500" : "#ccc",
-                        alignItems: "center",
-                        justifyContent: "center",
+                        paddingBottom: moderateScale(16),
+                        backgroundColor: "#fff",
+                        borderRadius: moderateScale(10),
                       }}
                     >
-                      {paymentMethod === "cash" && (
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          fontSize: normalizeFont(10),
+                          fontWeight: "600",
+                          marginBottom: moderateScale(15),
+                        }}
+                      >
+                        Payment Options
+                      </Text>
+
+                      <TouchableOpacity
+                        onPress={() => setPaymentMethod("cash")}
+                        activeOpacity={0.8}
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          paddingVertical: moderateScale(12),
+                          paddingHorizontal: moderateScale(10),
+                          borderWidth: 1,
+                          borderColor:
+                            paymentMethod === "cash" ? "#FFA500" : "#ddd",
+                          borderRadius: moderateScale(8),
+                          marginBottom: moderateScale(10),
+                          backgroundColor:
+                            paymentMethod === "cash" ? "#FFF8E1" : "#fff",
+                        }}
+                      >
+                        {/* ✅ TEXT — FULL WIDTH, NEVER CUT */}
+                        <Text
+                          allowFontScaling={false}
+                          style={{
+                            flex: 1,
+                            fontSize: normalizeFont(10),
+                            color: "#333",
+                          }}
+                        >
+                          Pay by Cash
+                        </Text>
+
+                        {/* RADIO — FIXED SIZE */}
                         <View
                           style={{
-                            width: scale(10),
-                            height: scale(10),
-                            borderRadius: scale(5),
-                            backgroundColor: "#FFA500",
+                            width: scale(22),
+                            height: scale(22),
+                            borderRadius: scale(11),
+                            borderWidth: 2,
+                            borderColor:
+                              paymentMethod === "cash" ? "#FFA500" : "#ccc",
+                            alignItems: "center",
+                            justifyContent: "center",
                           }}
-                        />
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => setPaymentMethod("online")}
-                    activeOpacity={0.8}
-                    style={{
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      paddingVertical: moderateScale(12),
-                      paddingHorizontal: moderateScale(10),
-                      borderWidth: 1,
-                      borderColor:
-                        paymentMethod === "online" ? "#FFA500" : "#ddd",
-                      borderRadius: 8,
-                      backgroundColor:
-                        paymentMethod === "online" ? "#FFF8E1" : "#fff",
-                    }}
-                  >
-                    {/* ✅ TEXT FIX */}
-                    <Text
-                      allowFontScaling={false}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                      style={{
-                        fontSize: normalizeFont(10),
-                        color: "#333",
-                        flexShrink: 1,
-                      }}
-                    >
-                      Pay by UPI
-                    </Text>
+                        >
+                          {paymentMethod === "cash" && (
+                            <View
+                              style={{
+                                width: scale(10),
+                                height: scale(10),
+                                borderRadius: scale(5),
+                                backgroundColor: "#FFA500",
+                              }}
+                            />
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => setPaymentMethod("online")}
+                        activeOpacity={0.8}
+                        style={{
+                          flexDirection: "row",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          paddingVertical: moderateScale(12),
+                          paddingHorizontal: moderateScale(10),
+                          borderWidth: 1,
+                          borderColor:
+                            paymentMethod === "online" ? "#FFA500" : "#ddd",
+                          borderRadius: 8,
+                          backgroundColor:
+                            paymentMethod === "online" ? "#FFF8E1" : "#fff",
+                        }}
+                      >
+                        {/* ✅ TEXT FIX */}
+                        <Text
+                          allowFontScaling={false}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                          style={{
+                            fontSize: normalizeFont(10),
+                            color: "#333",
+                            flexShrink: 1,
+                          }}
+                        >
+                          Pay by UPI
+                        </Text>
 
-                    {/* RADIO */}
-                    <View
-                      style={{
-                        width: scale(22),
-                        height: scale(22),
-                        borderRadius: scale(11),
-                        borderWidth: 2,
-                        borderColor:
-                          paymentMethod === "online" ? "#FFA500" : "#ccc",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {paymentMethod === "online" && (
+                        {/* RADIO */}
                         <View
                           style={{
-                            width: scale(10),
-                            height: scale(10),
-                            borderRadius: scale(5),
-                            backgroundColor: "#FFA500",
+                            width: scale(22),
+                            height: scale(22),
+                            borderRadius: scale(11),
+                            borderWidth: 2,
+                            borderColor:
+                              paymentMethod === "online" ? "#FFA500" : "#ccc",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexShrink: 0,
                           }}
-                        />
-                      )}
+                        >
+                          {paymentMethod === "online" && (
+                            <View
+                              style={{
+                                width: scale(10),
+                                height: scale(10),
+                                borderRadius: scale(5),
+                                backgroundColor: "#FFA500",
+                              }}
+                            />
+                          )}
+                        </View>
+                      </TouchableOpacity>
                     </View>
-                  </TouchableOpacity>
-                </View>
 
-                <Text allowFontScaling={false} style={styles.vendorTitle}>
-                  Vendor Details
-                </Text>
-
-                <View style={styles.vendorInfo}>
-                  <Image
-                    borderRadius={10}
-                    style={{ width: scale(60), height: scale(60) }}
-                    source={{
-                      uri:
-                        selectedVendorDetails?.profilePicture ||
-                        "https://via.placeholder.com/60",
-                    }}
-                  />
-                  <View style={styles.vendorDetails}>
-                    <Text allowFontScaling={false} style={styles.vendorName}>
-                      {selectedVendorDetails?.name
-                        ? selectedVendorDetails.name.charAt(0).toUpperCase() +
-                          selectedVendorDetails.name.slice(1)
-                        : "Vendor Name"}
+                    <Text allowFontScaling={false} style={styles.vendorTitle}>
+                      Vendor Details
                     </Text>
-                    {/* <Text allowFontScaling={false} style={styles.vendorPhone}>
-                      Phone: {selectedVendorDetails?.phoneNo || "N/A"}
-                    </Text> */}
-                  </View>
-                </View>
+
+                    <View style={styles.vendorInfo}>
+                      <Image
+                        borderRadius={10}
+                        style={{ width: scale(60), height: scale(60) }}
+                        source={{
+                          uri:
+                            selectedVendorDetails?.profilePicture ||
+                            "https://via.placeholder.com/60",
+                        }}
+                      />
+                      <View style={styles.vendorDetails}>
+                        <Text allowFontScaling={false} style={styles.vendorName}>
+                          {selectedVendorDetails?.name
+                            ? selectedVendorDetails.name.charAt(0).toUpperCase() +
+                              selectedVendorDetails.name.slice(1)
+                            : "Vendor Name"}
+                        </Text>
+                        {/* <Text allowFontScaling={false} style={styles.vendorPhone}>
+                          Phone: {selectedVendorDetails?.phoneNo || "N/A"}
+                        </Text> */}
+                      </View>
+                    </View>
+                  </>
+                )}
               </View>
 
               <View style={styles.bottomProceed}>
                 <TouchableOpacity
                   style={styles.proceedButtonStyle}
-                  onPress={handlePlaceOrderPickup}
+                  onPress={handleCheckout}
+                  disabled={submittingCheckout || (isDelivery && loadingAddresses)}
                 >
                   <Text
                     allowFontScaling={false}
                     style={styles.proceedButtonText}
                   >
-                    Place Order{" "}
+                    {submittingCheckout ? "Saving..." : isDelivery ? "Continue to Review" : "Place Order"}
                   </Text>
                 </TouchableOpacity>
               </View>

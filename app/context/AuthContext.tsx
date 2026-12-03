@@ -1,11 +1,11 @@
-
 // app/context/AuthContext.tsx
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import axios from "axios";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import axios, { isAxiosError } from "axios";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Platform } from "react-native";
-import { registerForPushNotificationsAsync } from "../utility/notifications";
-import { normalizeApiLocation } from "../utils/locationAddress";
+import { registerForPushNotificationsAsync } from "@/utility/notifications";
+import { handleAuthAxiosError } from "@/utility/authApiError";
+import { normalizeApiLocation } from "@/utils/locationAddress";
 
 export const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -17,9 +17,9 @@ function AuthProviderComponent({ children }) {
   const [buyerLocation, setBuyerLocation] = useState(null);
   const [vendorAddress, setVendorAddress] = useState(null);
 
-  const API_BASE = "https://vi-farm-backend.onrender.com/api/auth";
-  const API_BUYER_BASE = "https://vi-farm-backend.onrender.com/api/buyer";
-  const API_ROOT = "https://vi-farm-backend.onrender.com/api";
+  const API_BASE = "https://api.viafarm.in/api/auth";
+  const API_BUYER_BASE = "https://api.viafarm.in/api/buyer";
+  const API_ROOT = "https://api.viafarm.in/api";
 
   // LOAD USER ON APP START
   useEffect(() => {
@@ -74,14 +74,28 @@ function AuthProviderComponent({ children }) {
     loadUser();
   }, []);
 
+  // Read the persisted session so calls made immediately after login do not
+  // depend on the previous render's user state.
+  const getBuyerToken = async () => {
+    const entries = await AsyncStorage.multiGet(["userToken", "userData"]);
+    const token = entries[0][1];
+    const userData = entries[1][1];
+    if (!token || !userData) return null;
+    try {
+      const sessionUser = JSON.parse(userData);
+      return String(sessionUser?.role || "").trim().toLowerCase() === "buyer"
+        ? token
+        : null;
+    } catch {
+      return null;
+    }
+  };
+
   // FETCH BUYER PROFILE (graceful - returns profile or null / structured error)
   const fetchBuyerProfile = async () => {
     try {
-      const token = await AsyncStorage.getItem("userToken");
-      if (!token) {
-        console.warn("fetchBuyerProfile: No token present. Skipping fetch.");
-        return null;
-      }
+      const token = await getBuyerToken();
+      if (!token) return null;
 
       const res = await axios.get(`${API_BUYER_BASE}/profile`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -116,17 +130,25 @@ function AuthProviderComponent({ children }) {
 
   // SIGNUP
   const signup = async (mobileNumber) => {
-    const res = await axios.post(`${API_BASE}/signup`, { mobileNumber });
-    return res.data;
+    try {
+      const res = await axios.post(`${API_BASE}/signup`, { mobileNumber });
+      return res.data;
+    } catch (err) {
+      return handleAuthAxiosError(err, "Failed to send OTP");
+    }
   };
 
   // VERIFY OTP
   const verifyOtp = async (mobileNumber, otp) => {
-    const res = await axios.post(`${API_BASE}/verify-otp`, {
-      mobileNumber,
-      otp,
-    });
-    return res.data;
+    try {
+      const res = await axios.post(`${API_BASE}/verify-otp`, {
+        mobileNumber,
+        otp,
+      });
+      return res.data;
+    } catch (err) {
+      return handleAuthAxiosError(err, "Invalid OTP");
+    }
   };
 
   // COMPLETE PROFILE
@@ -179,12 +201,7 @@ function AuthProviderComponent({ children }) {
 
       return res.data;
     } catch (err) {
-      console.error(
-        "CompleteProfile error:",
-        err?.response?.data || err.message || err,
-      );
-      // rethrow so UI can show error to user when needed
-      throw err;
+      return handleAuthAxiosError(err, "Failed to complete profile");
     }
   };
 
@@ -236,11 +253,7 @@ function AuthProviderComponent({ children }) {
 
       return res.data;
     } catch (err) {
-      console.error(
-        "CreateProfile error:",
-        err?.response?.data || err.message || err,
-      );
-      throw err;
+      return handleAuthAxiosError(err, "Failed to create profile");
     }
   };
 
@@ -286,7 +299,7 @@ function AuthProviderComponent({ children }) {
           // }
 
           // If buyer, fetch profile & address safely (no uncaught rejections)
-          if (returnedUser.role === "buyer") {
+          if (String(returnedUser.role || "").trim().toLowerCase() === "buyer") {
             try {
               await fetchBuyerProfile();
             } catch (err) {
@@ -308,8 +321,7 @@ function AuthProviderComponent({ children }) {
 
       return res.data;
     } catch (err) {
-      console.error("Login error:", err?.response?.data || err.message || err);
-      throw err;
+      return handleAuthAxiosError(err, "Invalid credentials");
     }
   };
 
@@ -359,11 +371,7 @@ function AuthProviderComponent({ children }) {
 
       return res.data;
     } catch (err) {
-      console.error(
-        "newPassword error:",
-        err?.response?.data || err.message || err,
-      );
-      throw err;
+      return handleAuthAxiosError(err, "Failed to set password");
     }
   };
 
@@ -408,13 +416,8 @@ function AuthProviderComponent({ children }) {
   // FETCH ADDRESS (graceful)
   const fetchBuyerAddress = async () => {
     try {
-      const token = await AsyncStorage.getItem("userToken");
-      if (!token) {
-        console.warn(
-          "fetchBuyerAddress: No token present. Skipping address fetch.",
-        );
-        return null;
-      }
+      const token = await getBuyerToken();
+      if (!token) return null;
 
       const res = await axios.get(`${API_BUYER_BASE}/addresses`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -448,13 +451,8 @@ function AuthProviderComponent({ children }) {
 
   const fetchBuyerLocation = async () => {
     try {
-      const token = await AsyncStorage.getItem("userToken");
-      if (!token) {
-        console.warn(
-          "fetchBuyerLocation: No token present. Skipping location fetch.",
-        );
-        return null;
-      }
+      const token = await getBuyerToken();
+      if (!token) return null;
 
       const res = await axios.get(`${API_BUYER_BASE}/location`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -487,14 +485,51 @@ function AuthProviderComponent({ children }) {
     }
   };
 
-  const updateBuyerLocationState = async (payload) => {
-    const nextBuyerLocation = normalizeApiLocation(payload);
+  const updateBuyerLocationState = async (payload, fallback = {}) => {
+    const nextBuyerLocation = normalizeApiLocation(payload, fallback);
     setBuyerLocation(nextBuyerLocation);
     await AsyncStorage.setItem(
       "buyerLocation",
       JSON.stringify(nextBuyerLocation),
     );
     return nextBuyerLocation;
+  };
+
+  const updateBuyerLocation = async (payload) => {
+    const token = await getBuyerToken();
+    if (!token) throw new Error("Please log in with a buyer account to update your location.");
+
+    const config = {
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      timeout: 15000,
+    };
+    const save = () => axios.put(`${API_BUYER_BASE}/location`, payload, config);
+    let response;
+    try {
+      response = await save();
+    } catch (error) {
+      if (!isAxiosError(error) || error.response?.status !== 404) throw error;
+
+      // Preserve the home form's first-address setup for the profile form too.
+      const storedUser = JSON.parse((await AsyncStorage.getItem("userData")) || "{}");
+      const created = await axios.post(`${API_BUYER_BASE}/addresses`, {
+        ...payload,
+        name: "Home",
+        mobileNumber: storedUser.mobileNumber || storedUser.phone || "",
+        isDefault: true,
+      }, config);
+      if (created.data?.success === false || created.data?.status === "error") {
+        throw new Error(created.data.message || "Failed to create your address.");
+      }
+      response = await save();
+    }
+
+    if (!response.data?.success && response.data?.status !== "success") {
+      throw new Error(response.data?.message || "Failed to update location.");
+    }
+    const nextLocation = await updateBuyerLocationState(response.data, payload);
+    await fetchBuyerAddress();
+    return nextLocation;
   };
 
   const fetchVendorAddress = async () => {
@@ -564,6 +599,7 @@ function AuthProviderComponent({ children }) {
         fetchBuyerAddress,
         fetchBuyerLocation,
         updateBuyerLocationState,
+        updateBuyerLocation,
         fetchVendorAddress,
         updateVendorAddressState,
         address,

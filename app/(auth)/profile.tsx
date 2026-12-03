@@ -16,6 +16,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { getAuthErrorInfo } from '@/utility/authApiError';
 import { AuthContext } from '../context/AuthContext';
 import { moderateScale, normalizeFont, scale } from '../Responsive';
 
@@ -45,7 +46,7 @@ export default function ProfileScreen() {
       const res = await completeProfile(profileData);
 
       // support both res.status and res.data shapes
-      if (res?.status === 'success' || res?.data?.status === 'success' || res?.data) {
+      if (res?.status === 'success' || res?.data?.status === 'success') {
         Alert.alert('Success', 'Profile completed successfully!', [
           {
             text: 'OK',
@@ -58,8 +59,8 @@ export default function ProfileScreen() {
         Alert.alert('Error', res?.message || 'Failed to complete profile');
       }
     } catch (err: any) {
-      console.error('Profile save error:', err);
-      Alert.alert('Error', err?.message || 'Failed to complete profile');
+      const info = getAuthErrorInfo(err, 'Failed to complete profile');
+      Alert.alert('Error', info.message);
     } finally {
       setLoading(false);
     }

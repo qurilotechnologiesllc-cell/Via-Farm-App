@@ -2,9 +2,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { useNavigation } from "expo-router";
-import { goBack } from "expo-router/build/global-state/routing";
-import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -23,7 +22,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ========== ProductCard (client-perfect visuals) ==========
 const ProductCard = ({
@@ -694,9 +693,7 @@ const MyWishlist = () => {
         Alert.alert("Error", "Product id missing");
         return;
       }
-      navigation.push
-        ? navigation.push("ViewProduct", { productId, product })
-        : router.push({ pathname: '/ViewProduct', params: { productId, product } });
+      router.push({ pathname: "/ViewProduct", params: { productId } });
     } catch (err) {
       console.error("openProductDetails error:", err);
       Alert.alert(
@@ -852,7 +849,7 @@ const MyWishlist = () => {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <View style={styles.backArrow}>
-          <TouchableOpacity onPress={goBack}>
+          <TouchableOpacity onPress={() => router.back()}>
             <Image
               source={require("../assets/via-farm-img/icons/groupArrow.png")}
               style={{ width: scale(32), height: scale(32) }}

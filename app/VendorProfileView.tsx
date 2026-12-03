@@ -1,9 +1,9 @@
 // VendorProfileViewDetails.jsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -22,22 +22,28 @@ const API_BASE =
   process.env &&
   process.env.REACT_APP_API_BASE
     ? process.env.REACT_APP_API_BASE
-    : "https://vi-farm-backend.onrender.com";
+    : "https://api.viafarm.in";
 
 const VendorProfileViewDetails = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const rawParams = route?.params || {};
-  const vendorFromParams =
-    rawParams.user || rawParams.vendor || rawParams.userData || rawParams;
+  const payload = params.user || params.vendor || params.userData;
+  const vendorJson = payload ?? JSON.stringify(params);
+  const vendor = useMemo(() => {
+    if (typeof vendorJson !== "string") return null;
 
-  const [vendor, setVendor] = useState(vendorFromParams || null);
+    try {
+      const data = JSON.parse(vendorJson);
+      return data && typeof data === "object" && !Array.isArray(data) &&
+        Object.keys(data).length > 0
+        ? data
+        : null;
+    } catch {
+      return null;
+    }
+  }, [vendorJson]);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setVendor(vendorFromParams || null);
-  }, [route?.params]);
 
   useEffect(() => {
     if (!vendor) return;

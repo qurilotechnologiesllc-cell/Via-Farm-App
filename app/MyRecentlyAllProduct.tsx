@@ -1,8 +1,8 @@
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { useNavigation } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -20,7 +20,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import ProductModal from "../components/vendors/ProductEditModel";
 const { width, height } = Dimensions.get("window");
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 const clampPos = (x, y, w = width, h = height) => {
   // ensure popup stays inside screen with small margin
@@ -435,31 +435,7 @@ const AllRecently = () => {
   };
 
   const handleCardPress = (item) => {
-    try {
-      if (navigation?.push) {
-        navigation.push("VendorViewProduct", {
-          productId: item.id,
-          product: item._raw ?? item,
-        });
-      } else if (navigation?.navigate) {
-        router.push({ pathname: '/VendorViewProduct', params: {
-          productId: item.id,
-          product: item._raw ?? item,
-        } });
-      } else {
-        console.warn("Navigation method not found");
-      }
-    } catch (err) {
-      console.log("Navigation error:", err);
-      try {
-        router.push({ pathname: '/VendorViewProduct', params: {
-          productId: item.id,
-          product: item._raw ?? item,
-        } });
-      } catch (e) {
-        console.log("Fallback navigation failed:", e);
-      }
-    }
+    router.push({ pathname: "/VendorViewProduct", params: { productId: item.id } });
   };
 
   // Render card — DESIGN MATCHED to screenshot

@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
 import * as Location from "expo-location";
-import React, { useState } from "react";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -19,7 +19,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
 // ✅ Base URL
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 const AddNewAddress = () => {
   const router = useRouter();
@@ -120,7 +120,7 @@ const AddNewAddress = () => {
       const token = await AsyncStorage.getItem("userToken");
       if (!token) {
         Alert.alert("Error", "User not logged in. Please login again.");
-        navigation.replace("login");
+        router.replace("/(auth)/login");
         return;
       }
 
@@ -178,7 +178,7 @@ const AddNewAddress = () => {
         } else if (error.response?.status === 401) {
           errorMessage = "Session expired. Please login again.";
           await AsyncStorage.removeItem("userToken");
-          navigation.replace("login");
+          router.replace("/(auth)/login");
           return;
         } else if (error.response?.status === 403) {
           errorMessage = "You do not have permission to add addresses.";

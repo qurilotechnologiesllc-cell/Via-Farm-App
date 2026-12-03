@@ -1,6 +1,6 @@
+import LocationPickerFields from "@/components/common/LocationPickerFields";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
@@ -24,26 +24,23 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import LocationPickerFields from "@/components/common/LocationPickerFields";
 import { AuthContext } from "./context/AuthContext";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 import {
   createLocationPayload,
-  normalizeApiLocation,
   normalizeReverseGeocodeAddress,
-} from "./utils/locationAddress";
+} from "@/utils/locationAddress";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 const ProfileScreen = () => {
-  const router = useRouter();
   const router = useRouter();
   const {
     user,
     fetchBuyerProfile,
     fetchBuyerLocation,
-    updateBuyerLocationState,
+    updateBuyerLocation,
     logout,
   } = useContext(AuthContext);
 
@@ -79,6 +76,10 @@ const ProfileScreen = () => {
   const [savedLocation, setSavedLocation] = useState(null);
 
   useEffect(() => {
+    if (String(user?.role || "").trim().toLowerCase() === "vendor") {
+      router.replace("/(vendors)/vendorprofile");
+      return;
+    }
     loadProfile();
     loadSavedLocation();
   }, []);
@@ -386,35 +387,10 @@ const ProfileScreen = () => {
         longitude: longitude || 0,
       });
 
-      console.log("Sending location data:", locationData);
-
-      const response = await axios.put(
-        `${API_BASE}/api/buyer/location`,
-        locationData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          timeout: 10000,
-        },
-      );
-
-      if (response.data.success) {
-        // Update saved location state
-        const nextLocation =
-          (await updateBuyerLocationState?.(response.data)) ||
-          normalizeApiLocation(response.data);
-        setSavedLocation(nextLocation);
-
-        handleCloseLocationModal();
-        Alert.alert("Success", "Location updated successfully!");
-      } else {
-        Alert.alert(
-          "Error",
-          response.data.message || "Failed to update location",
-        );
-      }
+      const nextLocation = await updateBuyerLocation(locationData);
+      setSavedLocation(nextLocation);
+      handleCloseLocationModal();
+      Alert.alert("Success", "Location updated successfully!");
     } catch (error) {
       console.error("Location update error:", error);
 
@@ -431,6 +407,7 @@ const ProfileScreen = () => {
         Alert.alert(
           "Error",
           error.response?.data?.message ||
+            error.message ||
             "Failed to update location. Please try again.",
         );
       }
@@ -440,27 +417,27 @@ const ProfileScreen = () => {
   };
 
   const handleWishlistPress = () => {
-    router.push({ pathname: '/wishlist' });
+    router.push({ pathname: "/wishlist" });
   };
 
   const handleOrdersPress = () => {
-    router.push({ pathname: '/MyOrder' });
+    router.push({ pathname: "/MyOrder" });
   };
 
   const handleSupportPress = () => {
-    router.push({ pathname: '/CustomerSupport' });
+    router.push({ pathname: "/CustomerSupport" });
   };
 
   const handlePrivacyPress = () => {
-    navigation.navigate("Terms&Condition");
+    router.push("/Terms&Condition");
   };
 
   const handleAboutPress = () => {
-    router.push({ pathname: '/AboutUs' });
+    router.push({ pathname: "/AboutUs" });
   };
 
   const handleRatePress = () => {
-    router.push({ pathname: '/RateUs' });
+    router.push({ pathname: "/RateUs" });
   };
 
   const handleLogout = () => {
@@ -529,7 +506,7 @@ const ProfileScreen = () => {
   }
 
   const goHome = () => {
-    navigation.navigate("(tabs)");
+    router.replace("/(tabs)");
   };
 
   return (
@@ -857,122 +834,122 @@ const ProfileScreen = () => {
                   <View style={styles.placeholder} />
                 </View>
 
-              <ScrollView
-                style={styles.modalContent}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.locationModalContent}
-              >
-                <Text allowFontScaling={false} style={styles.addressHeading}>
-                  {savedLocation
-                    ? "Edit your saved address"
-                    : "Enter your address details"}
-                </Text>
+                <ScrollView
+                  style={styles.modalContent}
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={styles.locationModalContent}
+                >
+                  <Text allowFontScaling={false} style={styles.addressHeading}>
+                    {savedLocation
+                      ? "Edit your saved address"
+                      : "Enter your address details"}
+                  </Text>
 
-                <View style={styles.addressActionRow}>
-                  <TouchableOpacity
-                    style={[
-                      styles.addressAction,
-                      gettingLocation && styles.addressActionDisabled,
-                    ]}
-                    onPress={getCurrentLocation}
-                    disabled={gettingLocation}
-                  >
-                    {gettingLocation ? (
-                      <ActivityIndicator size="small" color="#007AFF" />
-                    ) : (
-                      <Ionicons
-                        name="locate-outline"
-                        size={18}
-                        color="#007AFF"
-                      />
-                    )}
-                    <Text
-                      allowFontScaling={false}
-                      style={styles.addressActionText}
+                  <View style={styles.addressActionRow}>
+                    <TouchableOpacity
+                      style={[
+                        styles.addressAction,
+                        gettingLocation && styles.addressActionDisabled,
+                      ]}
+                      onPress={getCurrentLocation}
+                      disabled={gettingLocation}
                     >
-                      {gettingLocation
-                        ? "Getting Location..."
-                        : "Use my current location"}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                {savedLocation && (
-                  <View style={styles.savedLocationNote}></View>
-                )}
+                      {gettingLocation ? (
+                        <ActivityIndicator size="small" color="#007AFF" />
+                      ) : (
+                        <Ionicons
+                          name="locate-outline"
+                          size={18}
+                          color="#007AFF"
+                        />
+                      )}
+                      <Text
+                        allowFontScaling={false}
+                        style={styles.addressActionText}
+                      >
+                        {gettingLocation
+                          ? "Getting Location..."
+                          : "Use my current location"}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  {savedLocation && (
+                    <View style={styles.savedLocationNote}></View>
+                  )}
 
-                <LocationPickerFields
-                  country={country}
-                  state={state}
-                  district={district}
-                  city={city}
-                  pinCode={pinCode}
-                  onCountryChange={setCountry}
-                  onStateChange={setState}
-                  onDistrictChange={setDistrict}
-                  onCityChange={setCity}
-                  onPinCodeChange={setPinCode}
-                  disabled={updatingLocation}
-                />
-
-                <View style={styles.fieldContainer}>
-                  {/* <Text style={styles.fieldLabel}>House number/Block/Street *</Text> */}
-                  <TextInput
-                    style={styles.textInput}
-                    value={houseNumber}
-                    onChangeText={setHouseNumber}
-                    placeholder="House number/Block/Street *"
-                    placeholderTextColor="#999"
-                    editable={!updatingLocation}
-                    allowFontScaling={false}
-                  />
-                </View>
-
-                <View style={styles.fieldContainer}>
-                  {/* <Text style={styles.fieldLabel}>Locality/Town *</Text> */}
-                  <TextInput
-                    allowFontScaling={false}
-                    style={styles.textInput}
-                    value={locality}
-                    onChangeText={setLocality}
-                    placeholder="Locality/Town *"
-                    placeholderTextColor="#999"
-                    editable={!updatingLocation}
-                  />
-                </View>
-
-                <View style={styles.locationBtn}>
-                  <TouchableOpacity
-                    style={[
-                      styles.updateButton,
-                      updatingLocation && styles.updateButtonDisabled,
-                    ]}
-                    onPress={handleUpdateLocation}
+                  <LocationPickerFields
+                    country={country}
+                    state={state}
+                    district={district}
+                    city={city}
+                    pinCode={pinCode}
+                    onCountryChange={setCountry}
+                    onStateChange={setState}
+                    onDistrictChange={setDistrict}
+                    onCityChange={setCity}
+                    onPinCodeChange={setPinCode}
                     disabled={updatingLocation}
-                    activeOpacity={0.7}
-                  >
-                    {updatingLocation ? (
-                      <ActivityIndicator
-                        size="small"
-                        color="#fff"
-                        style={{ marginRight: 8 }}
-                      />
-                    ) : (
-                      <Ionicons
-                        name="save-outline"
-                        size={20}
-                        color="#fff"
-                        style={{ marginRight: 8 }}
-                      />
-                    )}
-                    <Text
+                  />
+
+                  <View style={styles.fieldContainer}>
+                    {/* <Text style={styles.fieldLabel}>House number/Block/Street *</Text> */}
+                    <TextInput
+                      style={styles.textInput}
+                      value={houseNumber}
+                      onChangeText={setHouseNumber}
+                      placeholder="House number/Block/Street *"
+                      placeholderTextColor="#999"
+                      editable={!updatingLocation}
                       allowFontScaling={false}
-                      style={styles.updateButtonText}
+                    />
+                  </View>
+
+                  <View style={styles.fieldContainer}>
+                    {/* <Text style={styles.fieldLabel}>Locality/Town *</Text> */}
+                    <TextInput
+                      allowFontScaling={false}
+                      style={styles.textInput}
+                      value={locality}
+                      onChangeText={setLocality}
+                      placeholder="Locality/Town *"
+                      placeholderTextColor="#999"
+                      editable={!updatingLocation}
+                    />
+                  </View>
+
+                  <View style={styles.locationBtn}>
+                    <TouchableOpacity
+                      style={[
+                        styles.updateButton,
+                        updatingLocation && styles.updateButtonDisabled,
+                      ]}
+                      onPress={handleUpdateLocation}
+                      disabled={updatingLocation}
+                      activeOpacity={0.7}
                     >
-                      {updatingLocation ? "Saving..." : "Save Location"}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </ScrollView>
+                      {updatingLocation ? (
+                        <ActivityIndicator
+                          size="small"
+                          color="#fff"
+                          style={{ marginRight: 8 }}
+                        />
+                      ) : (
+                        <Ionicons
+                          name="save-outline"
+                          size={20}
+                          color="#fff"
+                          style={{ marginRight: 8 }}
+                        />
+                      )}
+                      <Text
+                        allowFontScaling={false}
+                        style={styles.updateButtonText}
+                      >
+                        {updatingLocation ? "Saving..." : "Save Location"}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </ScrollView>
               </Animated.View>
             </View>
           </TouchableOpacity>

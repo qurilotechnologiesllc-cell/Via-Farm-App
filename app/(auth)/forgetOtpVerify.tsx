@@ -1,6 +1,6 @@
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useRef, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -17,17 +17,16 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getAuthErrorInfo } from "@/utility/authApiError";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 
-const FORGET_API_BASE = "https://vi-farm-backend.onrender.com";
+const FORGET_API_BASE = "https://api.viafarm.in";
 
 const ForgetOtpVerify = () => {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const params = useLocalSearchParams();
-
-  const { mobileNumber } = route.params || {};
+  const { mobileNumber } = useLocalSearchParams<{ mobileNumber?: string }>();
 
   const inputRefs = [useRef(null), useRef(null), useRef(null), useRef(null)];
 
@@ -79,21 +78,23 @@ const ForgetOtpVerify = () => {
           {
             text: "OK",
             onPress: () =>
-              router.push({ pathname: '/setPasswordAfterForget', params: {
-                mobileNumber,
-              } }),
+              router.push({
+                pathname: "/setPasswordAfterForget",
+                params: {
+                  mobileNumber,
+                },
+              }),
           },
         ]);
       } else {
         Alert.alert("Error", response.data.message || "Invalid OTP");
       }
     } catch (error) {
-      console.error("Verify OTP Error:", error);
-      Alert.alert(
-        "Error",
-        error.response?.data?.message ||
-          "Something went wrong. Please try again",
-      );
+      const info = getAuthErrorInfo(error, "Invalid OTP");
+      if (info.isServerError) {
+        console.error("Verify OTP Error:", error);
+      }
+      Alert.alert("Error", info.message);
     } finally {
       setLoading(false);
     }
@@ -111,15 +112,18 @@ const ForgetOtpVerify = () => {
       );
 
       if (response.data.status === "success") {
-        Alert.alert("Success", `New OTP sent: ${response.data.otp}`);
+        Alert.alert("OTP Sent Successfully");
         setOtp(["", "", "", ""]);
         inputRefs[0].current?.focus();
       } else {
-        Alert.alert("Error", "Failed to resend OTP");
+        Alert.alert("Error", response.data?.message || "Failed to resend OTP");
       }
     } catch (error) {
-      console.error("Resend OTP Error:", error);
-      Alert.alert("Error", "Failed to resend OTP");
+      const info = getAuthErrorInfo(error, "Failed to resend OTP");
+      if (info.isServerError) {
+        console.error("Resend OTP Error:", error);
+      }
+      Alert.alert("Error", info.message);
     } finally {
       setLoading(false);
     }

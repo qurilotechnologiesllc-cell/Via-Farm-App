@@ -6,7 +6,7 @@ import {
   getPinCodeOptions,
   getStateOptions,
   INDIA_COUNTRY,
-} from "@/app/utils/indiaLocationOptions";
+} from "@/utils/indiaLocationOptions";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useMemo, useState } from "react";
 import {

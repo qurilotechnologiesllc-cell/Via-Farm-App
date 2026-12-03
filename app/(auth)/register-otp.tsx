@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { getAuthErrorInfo } from '@/utility/authApiError';
 import { AuthContext } from '../context/AuthContext';
 import { moderateScale, normalizeFont, scale } from '../Responsive';
 
@@ -59,7 +60,7 @@ export default function RegisterOtpScreen(): JSX.Element {
     try {
       const res = await verifyOtp(mobile, otpString);
 
-      if (res.status === 'success') {
+      if (res?.status === 'success') {
         Alert.alert('Success', 'OTP Verified Successfully!', [
           {
             text: 'OK',
@@ -69,11 +70,11 @@ export default function RegisterOtpScreen(): JSX.Element {
           },
         ]);
       } else {
-        Alert.alert('Error', res.message || 'Invalid OTP');
+        Alert.alert('Error', res?.message || 'Invalid OTP');
       }
     } catch (err: any) {
-      console.error('Verify OTP error:', err);
-      Alert.alert('Error', err?.message || 'Something went wrong');
+      const info = getAuthErrorInfo(err, 'Something went wrong');
+      Alert.alert('Error', info.message);
     }
   };
 

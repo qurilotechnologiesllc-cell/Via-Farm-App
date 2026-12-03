@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter, useNavigation } from 'expo-router';
 import axios from "axios";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import ProductCard from "../../components/common/ProductCard";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const WISHLIST_ADD_ENDPOINT = "/api/buyer/wishlist/add";
 const WISHLIST_REMOVE_ENDPOINT = "/api/buyer/wishlist";
 const CART_ADD_ENDPOINT = "/api/buyer/cart/add";
@@ -41,7 +41,7 @@ const SuggestionCard = ({ productId: propProductId }) => {
   const router = useRouter();
   const params = useLocalSearchParams();
 
-  const productId = propProductId || route?.params?.productId;
+  const productId = propProductId || params.productId;
 
   const [favorites, setFavorites] = useState(new Set());
   const [products, setProducts] = useState([]);
@@ -256,7 +256,6 @@ const SuggestionCard = ({ productId: propProductId }) => {
       );
 
       if (response?.data?.success) {
-        Alert.alert("Success", "Product added to cart!");
         await fetchCart();
         return true;
       } else {
@@ -555,9 +554,12 @@ const SuggestionCard = ({ productId: propProductId }) => {
 
   const onProductPress = (product) => {
     try {
-      router.push({ pathname: '/ViewProduct', params: {
-        productId: String(product.id }),
-        product,
+      router.push({
+        pathname: "/ViewProduct",
+        params: {
+          productId: String(product.id),
+          product,
+        },
       });
     } catch (err) {
       console.error("Navigation error to ViewProduct:", err);

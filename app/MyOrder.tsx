@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
-import { useNavigation } from "expo-router";
+import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -46,7 +46,7 @@ const MyOrdersScreen = () => {
   const router = useRouter();
 
   // API Configuration
-  const API_BASE = "https://vi-farm-backend.onrender.com";
+  const API_BASE = "https://api.viafarm.in";
   const API_ENDPOINT = `${API_BASE}/api/buyer/orders`;
 
   // Get status display text
@@ -136,7 +136,7 @@ const MyOrdersScreen = () => {
 
       if (!token) {
         setError("No authentication token found. Please login again.");
-        router.push({ pathname: '/login' });
+        router.push({ pathname: "/login" });
         return;
       }
 
@@ -162,7 +162,7 @@ const MyOrdersScreen = () => {
       const status = err?.response?.status;
       if (status === 401) {
         setError("Session expired. Please login again.");
-        router.push({ pathname: '/login' });
+        router.push({ pathname: "/login" });
       } else if (status === 404) {
         setOrders([]);
       } else {
@@ -255,7 +255,7 @@ const MyOrdersScreen = () => {
       if (!token) {
         setError("User not logged in. Please log in again.");
         setSubmitLoading(false);
-        router.push({ pathname: '/login' });
+        router.push({ pathname: "/login" });
         return;
       }
 
@@ -435,10 +435,13 @@ const MyOrdersScreen = () => {
   // Navigate to order details with full order data
   const handleOrderCardPress = (order) => {
     try {
-      router.push({ pathname: '/ViewOrderDetails', params: {
-        order: order.fullOrder || order,
-        orderId: order.id,
-      } });
+      router.push({
+        pathname: "/ViewOrderDetails",
+        params: {
+          order: JSON.stringify(order.fullOrder || order),
+          orderId: order.id,
+        },
+      });
     } catch (err) {
       console.error("Navigation error:", err);
       setError("Unable to open order details. Please try again.");
@@ -448,10 +451,13 @@ const MyOrdersScreen = () => {
   // Navigate to product details
   const handleProductPress = (orderId, productId) => {
     try {
-      router.push({ pathname: '/ViewOrderProduct', params: {
-        orderId: orderId,
-        productId: productId,
-      } });
+      router.push({
+        pathname: "/ViewOrderProduct",
+        params: {
+          orderId: orderId,
+          productId: productId,
+        },
+      });
     } catch (err) {
       console.error("Navigation error:", err);
       setError("Unable to open product details. Please try again.");
@@ -496,7 +502,7 @@ const MyOrdersScreen = () => {
   };
 
   const backOrder = () => {
-    router.push({ pathname: '/profile' });
+    router.push({ pathname: "/profile" });
   };
 
   const clearSearch = () => {

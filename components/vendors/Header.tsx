@@ -1,18 +1,18 @@
 // HeaderWithLocation.js
+import { AuthContext } from "@/app/context/AuthContext";
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import {
   createLocationPayload,
   normalizeReverseGeocodeAddress,
-} from "@/app/utils/locationAddress";
-import LocationPickerFields from "@/components/common/LocationPickerFields";
+} from "@/utils/locationAddress";
 import DeliveryRadiusSelector from "@/components/common/DeliveryRadiusSelector";
+import LocationPickerFields from "@/components/common/LocationPickerFields";
 import { Ionicons } from "@expo/vector-icons";
-import { AuthContext } from "@/app/context/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import * as Location from "expo-location";
-import { useNavigation } from "expo-router";
-import React, { useContext, useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -28,7 +28,7 @@ import {
   View,
 } from "react-native";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const reverseGeocodeLocation = async (latitude, longitude) => {
   try {
     const geocode = await Location.reverseGeocodeAsync({ latitude, longitude });
@@ -260,7 +260,10 @@ const EditLocationModal = ({ visible, onClose, initialData, onSubmit }) => {
           >
             {/* Header */}
             <View style={modalStyles.header}>
-              <TouchableOpacity onPress={onClose} style={modalStyles.headerIcon}>
+              <TouchableOpacity
+                onPress={onClose}
+                style={modalStyles.headerIcon}
+              >
                 <Image
                   source={require("../../assets/via-farm-img/icons/groupArrow.png")}
                   style={{ width: scale(32), height: scale(32) }}
@@ -272,109 +275,116 @@ const EditLocationModal = ({ visible, onClose, initialData, onSubmit }) => {
               <View style={{ width: scale(40) }} />
             </View>
 
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={modalStyles.scrollViewContent}
-          >
-            <Text style={modalStyles.sectionTitle} allowFontScaling={false}>
-              Your Address
-            </Text>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={modalStyles.scrollViewContent}
+            >
+              <Text style={modalStyles.sectionTitle} allowFontScaling={false}>
+                Your Address
+              </Text>
+
+              <TouchableOpacity
+                style={[
+                  modalStyles.locationButton,
+                  fetchingLocation && modalStyles.locationButtonDisabled,
+                ]}
+                onPress={handleUseCurrentLocation}
+                disabled={fetchingLocation}
+              >
+                {fetchingLocation ? (
+                  <>
+                    <ActivityIndicator
+                      size="small"
+                      color="#00B0FF"
+                      style={{ marginRight: moderateScale(10) }}
+                    />
+                    <Text
+                      style={modalStyles.locationButtonText}
+                      allowFontScaling={false}
+                    >
+                      Fetching location...
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Ionicons name="locate" size={18} color="#00B0FF" />
+                    <Text
+                      style={modalStyles.locationButtonText}
+                      allowFontScaling={false}
+                    >
+                      Use my current location
+                    </Text>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={16}
+                      color="#00B0FF"
+                    />
+                  </>
+                )}
+              </TouchableOpacity>
+
+              <LocationPickerFields
+                country={country}
+                state={state}
+                district={district}
+                city={city}
+                pinCode={pinCode}
+                onCountryChange={setCountry}
+                onStateChange={setState}
+                onDistrictChange={setDistrict}
+                onCityChange={setCity}
+                onPinCodeChange={setPinCode}
+                disabled={loading || fetchingLocation}
+                compact
+              />
+
+              <TextInput
+                style={modalStyles.textInput}
+                placeholder="House number/Block/Street *"
+                placeholderTextColor="#999"
+                value={houseNumber}
+                onChangeText={setHouseNumber}
+                allowFontScaling={false}
+              />
+
+              <TextInput
+                style={modalStyles.textInput}
+                placeholder="Locality/Town *"
+                placeholderTextColor="#999"
+                value={locality}
+                onChangeText={setLocality}
+                allowFontScaling={false}
+              />
+
+              <DeliveryRadiusSelector
+                value={deliveryRadius}
+                onChange={setDeliveryRadius}
+                disabled={loading || fetchingLocation}
+              />
+            </ScrollView>
 
             <TouchableOpacity
-              style={[
-                modalStyles.locationButton,
-                fetchingLocation && modalStyles.locationButtonDisabled,
-              ]}
-              onPress={handleUseCurrentLocation}
-              disabled={fetchingLocation}
+              style={modalStyles.updateButton}
+              onPress={handleSubmit}
+              disabled={loading || fetchingLocation}
             >
-              {fetchingLocation ? (
-                <>
-                  <ActivityIndicator
-                    size="small"
-                    color="#00B0FF"
-                    style={{ marginRight: moderateScale(10) }}
-                  />
-                  <Text
-                    style={modalStyles.locationButtonText}
-                    allowFontScaling={false}
-                  >
-                    Fetching location...
-                  </Text>
-                </>
+              {loading ? (
+                <ActivityIndicator
+                  color="#fff"
+                  style={{ marginRight: moderateScale(8) }}
+                />
               ) : (
-                <>
-                  <Ionicons name="locate" size={18} color="#00B0FF" />
-                  <Text
-                    style={modalStyles.locationButtonText}
-                    allowFontScaling={false}
-                  >
-                    Use my current location
-                  </Text>
-                  <Ionicons name="chevron-forward" size={16} color="#00B0FF" />
-                </>
+                <Image
+                  source={require("../../assets/via-farm-img/icons/updateDetails.png")}
+                />
               )}
+              <Text
+                style={modalStyles.updateButtonText}
+                allowFontScaling={false}
+              >
+                {loading ? "Updating..." : "Update Details"}
+              </Text>
             </TouchableOpacity>
-
-            <LocationPickerFields
-              country={country}
-              state={state}
-              district={district}
-              city={city}
-              pinCode={pinCode}
-              onCountryChange={setCountry}
-              onStateChange={setState}
-              onDistrictChange={setDistrict}
-              onCityChange={setCity}
-              onPinCodeChange={setPinCode}
-              disabled={loading || fetchingLocation}
-              compact
-            />
-
-            <TextInput
-              style={modalStyles.textInput}
-              placeholder="House number/Block/Street *"
-              placeholderTextColor="#999"
-              value={houseNumber}
-              onChangeText={setHouseNumber}
-              allowFontScaling={false}
-            />
-
-            <TextInput
-              style={modalStyles.textInput}
-              placeholder="Locality/Town *"
-              placeholderTextColor="#999"
-              value={locality}
-              onChangeText={setLocality}
-              allowFontScaling={false}
-            />
-
-            <DeliveryRadiusSelector
-              value={deliveryRadius}
-              onChange={setDeliveryRadius}
-              disabled={loading || fetchingLocation}
-            />
-          </ScrollView>
-
-          <TouchableOpacity
-            style={modalStyles.updateButton}
-            onPress={handleSubmit}
-            disabled={loading || fetchingLocation}
-          >
-            {loading ? (
-              <ActivityIndicator
-                color="#fff"
-                style={{ marginRight: moderateScale(8) }}
-              />
-            ) : (
-              <Image
-                source={require("../../assets/via-farm-img/icons/updateDetails.png")}
-              />
-            )}
-            <Text style={modalStyles.updateButtonText} allowFontScaling={false}>
-              {loading ? "Updating..." : "Update Details"}
-            </Text>
-          </TouchableOpacity>
           </View>
         </TouchableOpacity>
       </KeyboardAvoidingView>
@@ -411,7 +421,7 @@ const Header = () => {
   };
 
   const handleNotification = () => {
-    router.push({ pathname: '/Notification' });
+    router.push({ pathname: "/Notification" });
   };
 
   const handleLocationPress = () => {

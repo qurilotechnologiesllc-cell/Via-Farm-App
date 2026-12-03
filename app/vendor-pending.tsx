@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthContext } from "./context/AuthContext";
-import { getAuthenticatedRoute, getVendorStatus } from "./utility/authRouting";
+import { getAuthenticatedRoute, getVendorStatus } from "@/utility/authRouting";
 
 export default function VendorPendingScreen() {
   const auth = useContext(AuthContext);

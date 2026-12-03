@@ -11,10 +11,10 @@ import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { AuthContext } from "../context/AuthContext";
-import { getAuthenticatedRoute } from "../utility/authRouting";
+import { getAuthenticatedRoute } from "@/utility/authRouting";
 
 export const unstable_settings = {
-  anchor: "(tabs)",
+  anchor: "login",
 };
 
 export default function RootLayout() {
@@ -40,7 +40,6 @@ export default function RootLayout() {
         <Stack.Screen name="forget-password" options={{ headerShown: false }} />
         <Stack.Screen name="register-otp" options={{ headerShown: false }} />
         <Stack.Screen name="setPassword" options={{ headerShown: false }} />
-        <Stack.Screen name="login-otp" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="loginWithOtp" options={{ headerShown: false }} />
         <Stack.Screen

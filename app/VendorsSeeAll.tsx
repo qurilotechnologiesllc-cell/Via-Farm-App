@@ -1,9 +1,9 @@
 // File: ViewVendors.tsx
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -17,7 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import ProfileCard from "./../components/common/VendorsCard";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const API_ENDPOINT = "/api/buyer/allvendors";
 
 const ViewVendors = () => {
@@ -27,7 +27,7 @@ const ViewVendors = () => {
   const [error, setError] = useState<string | null>(null);
   const [filterText, setFilterText] = useState<string>("");
 
-  const navigation = useNavigation<any>();
+  const router = useRouter();
 
   const fetchAllVendors = async () => {
     try {
@@ -116,11 +116,11 @@ const ViewVendors = () => {
   };
 
   const handleLogin = () => {
-    router.push({ pathname: '/login' });
+    router.push({ pathname: "/login" });
   };
 
   const handleVendorPress = (vendorId: string) => {
-    router.push({ pathname: '/VendorsDetails', params: { vendorId } });
+    router.push({ pathname: "/VendorsDetails", params: { vendorId } });
   };
 
   if (loading) {

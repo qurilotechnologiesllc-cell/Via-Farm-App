@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import axios from "axios";
-import { useNavigation } from "expo-router";
+import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -21,7 +21,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
 // --- API Configuration ---
-const API_BASE_URL = "https://vi-farm-backend.onrender.com";
+const API_BASE_URL = "https://api.viafarm.in";
 const API_ENDPOINTS = {
   GET_COUPONS: "/api/vendor/coupons",
   CREATE_COUPON: "/api/vendor/coupons/create",

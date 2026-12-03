@@ -1,8 +1,8 @@
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ✅ Touchable Product Card
 const ProductCard = ({ id, name, image, onPress }) => {
@@ -124,7 +124,7 @@ const AllCategory = () => {
   };
 
   const handleLogin = () => {
-    router.push({ pathname: '/login' });
+    router.push({ pathname: "/login" });
   };
 
   const openProductDetails = (productId) => {
@@ -135,10 +135,10 @@ const AllCategory = () => {
     }
 
     try {
-      router.push({ pathname: '/ViewProduct', params: { productId } });
+      router.push({ pathname: "/ViewProduct", params: { productId } });
     } catch (e1) {
       try {
-        router.push({ pathname: '/ViewOrderProduct', params: { productId } });
+        router.push({ pathname: "/ViewOrderProduct", params: { productId } });
       } catch (e2) {
         console.error("Navigation error:", e1, e2);
         Alert.alert(
@@ -222,10 +222,13 @@ const AllCategory = () => {
                         categoryId: category.id,
                       },
                     );
-                    router.push({ pathname: '/CategoryVIewAllProduct', params: {
-                      categoryName: category.name,
-                      categoryId: category.id,
-                    } });
+                    router.push({
+                      pathname: "/CategoryVIewAllProduct",
+                      params: {
+                        categoryName: category.name,
+                        categoryId: category.id,
+                      },
+                    });
                   }}
                 >
                   <Text allowFontScaling={false} style={styles.link}>

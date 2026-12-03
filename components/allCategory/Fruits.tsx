@@ -1,9 +1,8 @@
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -15,7 +14,7 @@ import {
   View,
 } from "react-native";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ✅ Touchable Product Card
 const ProductCard = ({ id, name, image, onPress }) => {
@@ -133,10 +132,10 @@ const Fruits = () => {
     }
 
     try {
-      router.push({ pathname: '/ViewProduct', params: { productId } });
+      router.push({ pathname: "/ViewProduct", params: { productId } });
     } catch (e1) {
       try {
-        router.push({ pathname: '/ViewOrderProduct', params: { productId } });
+        router.push({ pathname: "/ViewOrderProduct", params: { productId } });
       } catch (e2) {
         console.error("Navigation error:", e1, e2);
         Alert.alert(
@@ -154,7 +153,7 @@ const Fruits = () => {
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Fruits</Text>
           <TouchableOpacity
-            onPress={() => router.push({ pathname: '/ViewAllFruits' })}
+            onPress={() => router.push({ pathname: "/ViewAllFruits" })}
           >
             <Text style={styles.link}>View All</Text>
           </TouchableOpacity>
@@ -174,7 +173,7 @@ const Fruits = () => {
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Fruits</Text>
           <TouchableOpacity
-            onPress={() => router.push({ pathname: '/ViewAllFruits' })}
+            onPress={() => router.push({ pathname: "/ViewAllFruits" })}
           >
             <Text style={styles.link}>View All</Text>
           </TouchableOpacity>
@@ -205,7 +204,7 @@ const Fruits = () => {
         <Text style={styles.heading}>Fruits</Text>
         <TouchableOpacity
           style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
-          onPress={() => router.push({ pathname: '/ViewAllFruits' })}
+          onPress={() => router.push({ pathname: "/ViewAllFruits" })}
         >
           <Text style={styles.link}>See All</Text>
           <Image source={require("../../assets/via-farm-img/icons/see.png")} />

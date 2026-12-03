@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
-import React, { useContext, useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -15,7 +15,7 @@ import {
 import { AuthContext } from "../../app/context/AuthContext";
 import ProductCard from "../common/ProductCard";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const WISHLIST_ADD_ENDPOINT = "/api/buyer/wishlist/add";
 const WISHLIST_REMOVE_ENDPOINT = "/api/buyer/wishlist";
 const WISHLIST_GET_ENDPOINT = "/api/buyer/wishlist";
@@ -561,9 +561,12 @@ const RelatedProduct = ({ productId: propProductId, cardWidth }) => {
 
   const onProductPress = (product) => {
     try {
-      router.push({ pathname: '/ViewProduct', params: {
-        productId: String(product.id }),
-        product,
+      router.push({
+        pathname: "/ViewProduct",
+        params: {
+          productId: String(product.id),
+          product,
+        },
       });
     } catch (err) {
       console.error("RelatedProduct navigation error:", err);

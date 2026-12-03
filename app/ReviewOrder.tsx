@@ -2,7 +2,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { goBack } from "expo-router/build/global-state/routing";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -25,16 +25,28 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import SuggestionCard from "../components/myCard/RelatedProduct";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const AUTO_CLEAR_SERVER_COUPON = true;
 
 const ReviewOrder = () => {
   const router = useRouter();
-  const router = useRouter();
+  const navigation = useNavigation();
+  const { vendorId, addressId, slotDate, slotStartTime, slotEndTime } =
+    useLocalSearchParams<{
+      vendorId?: string;
+      addressId?: string;
+      slotDate?: string;
+      slotStartTime?: string;
+      slotEndTime?: string;
+    }>();
+  const preferredAddressId = useRef(addressId);
+  const savedPreferenceAddressId = useRef(addressId);
+  const paymentPending = useRef(false);
 
   // States
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [checkoutError, setCheckoutError] = useState("");
   const [serverPriceDetails, setServerPriceDetails] = useState(null);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -112,7 +124,9 @@ const ReviewOrder = () => {
         const list = (res.data.addresses || []).map(normalizeAddress);
         setAddresses(list);
 
-        const def = list.find((a) => a.isDefault) || list[0] || null;
+        const def =
+          list.find((a) => a.id === preferredAddressId.current) ||
+          list.find((a) => a.isDefault) || list[0] || null;
         setSelectedAddress(def);
         setPincode(def?.pincode || "");
       } else {
@@ -132,6 +146,7 @@ const ReviewOrder = () => {
   const fetchCartProducts = async () => {
     try {
       setLoading(true);
+      setCheckoutError("");
       const token = await AsyncStorage.getItem("userToken");
       if (!token) {
         setProducts([]);
@@ -140,9 +155,46 @@ const ReviewOrder = () => {
         return;
       }
 
-      const response = await axios.get(`${API_BASE}/api/buyer/checkout`, {
+      const config = {
         headers: { Authorization: `Bearer ${token}` },
-      });
+        timeout: 10000,
+      };
+      const checkoutUrl = `${API_BASE}/api/buyer/checkout`;
+      let response;
+      try {
+        response = await axios.get(checkoutUrl, config);
+      } catch (error) {
+        if (!axios.isAxiosError(error) || error.response?.status !== 400) throw error;
+        const message = error.response.data?.message;
+        if (typeof message !== "string") throw error;
+
+        const vendorMissing = /no .*vendor.*select|select (?:a |at least one )?vendor/i.test(message);
+        const preferenceMissing = /no .*delivery (?:type|preference)|(?:set|select) (?:a |the |your )?delivery (?:type|preference|address)/i.test(message);
+
+        if (vendorMissing && vendorId) {
+          const { data } = await axios.post(
+            `${API_BASE}/api/buyer/cart/selectVendor`,
+            { vendorId, selected: true },
+            config,
+          );
+          if (data?.success === false) throw new Error(data.message || message);
+        } else if (preferenceMissing && addressId && slotDate && slotStartTime && slotEndTime) {
+          const { data } = await axios.post(
+            `${API_BASE}/api/buyer/delivery-type`,
+            {
+              deliveryType: "Delivery",
+              addressId: preferredAddressId.current || addressId,
+              pickupSlot: { date: slotDate, startTime: slotStartTime, endTime: slotEndTime },
+            },
+            config,
+          );
+          if (data?.success === false) throw new Error(data.message || message);
+        } else {
+          throw error;
+        }
+
+        response = await axios.get(checkoutUrl, config);
+      }
 
       if (response.data && response.data.success) {
         const cartItems = response.data.data?.items || [];
@@ -201,10 +253,13 @@ const ReviewOrder = () => {
           setCouponCode("");
         }
       } else {
-        console.warn("Failed to load cart: ", response?.data);
+        setCheckoutError(response.data?.message || "Could not load checkout.");
       }
     } catch (error) {
-      console.error("Error fetching cart products:", error);
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message
+        : error instanceof Error ? error.message : undefined;
+      setCheckoutError(typeof message === "string" && message ? message : "Could not load checkout.");
     } finally {
       setLoading(false);
     }
@@ -709,6 +764,7 @@ const ReviewOrder = () => {
         throw new Error(res.data?.message || "Failed");
       }
 
+      preferredAddressId.current = address.id;
       await fetchBuyerAddresses(); // refresh state
     } catch (err) {
       console.error(
@@ -755,11 +811,12 @@ const ReviewOrder = () => {
 
   const MoveToNewAddress = () => {
     setModalVisible(false);
-    router.push({ pathname: '/AddNewAddress' });
+    router.push({ pathname: "/AddNewAddress" });
   };
 
   // Proceed to payment
-  const handleProceedToPayment = () => {
+  const handleProceedToPayment = async () => {
+    if (paymentPending.current) return;
     if (!selectedAddress) {
       Alert.alert("Address Missing", "Please select a delivery address");
       return;
@@ -768,17 +825,53 @@ const ReviewOrder = () => {
       Alert.alert("Cart Empty", "Please add items first");
       return;
     }
+    if (slotDate && slotStartTime && slotEndTime &&
+        selectedAddress.id !== savedPreferenceAddressId.current) {
+      paymentPending.current = true;
+      setSavingAddress(true);
+      try {
+        const token = await AsyncStorage.getItem("userToken");
+        if (!token) throw new Error("Please log in to continue checkout.");
+        const { data } = await axios.post(
+          `${API_BASE}/api/buyer/delivery-type`,
+          {
+            deliveryType: "Delivery",
+            addressId: selectedAddress.id,
+            pickupSlot: { date: slotDate, startTime: slotStartTime, endTime: slotEndTime },
+          },
+          { headers: { Authorization: `Bearer ${token}` }, timeout: 10000 },
+        );
+        if (data?.success === false) {
+          throw new Error(data.message || "Could not save delivery preference.");
+        }
+        savedPreferenceAddressId.current = selectedAddress.id;
+      } catch (error) {
+        const message = axios.isAxiosError(error)
+          ? error.response?.data?.message
+          : error instanceof Error ? error.message : undefined;
+        Alert.alert("Could not save delivery preference", message || "Please try again.");
+        return;
+      } finally {
+        paymentPending.current = false;
+        setSavingAddress(false);
+      }
+    }
+
     const totals = computeTotals();
     const totalItems = products.reduce((sum, p) => sum + (p.quantity || 0), 0);
     const amountToPay = totals.totalAmount;
 
-    router.push({ pathname: '/Payment', params: {
-      addressId: selectedAddress.id,
-      deliveryType: "Delivery",
-      comments: comments || "Deliver before 8 PM please",
-      paymentMethod: "UPI",
-      totalAmount: Number(amountToPay.toFixed(2 })),
-      totalItems: totalItems.toString(),
+    router.push({
+      pathname: "/Payment",
+      params: {
+        addressId: selectedAddress.id,
+        ...(slotDate && slotStartTime && slotEndTime ? { slotDate, slotStartTime, slotEndTime } : {}),
+        deliveryType: "Delivery",
+        comments: comments || "Deliver before 8 PM please",
+        paymentMethod: "UPI",
+        totalAmount: Number(amountToPay.toFixed(2)),
+        totalItems: totalItems.toString(),
+      },
     });
   };
   const computeTotals = () => {
@@ -886,7 +979,10 @@ const ReviewOrder = () => {
                 Alert.alert("Error", "Product id missing");
                 return;
               }
-              router.push({ pathname: '/ViewProduct', params: { productId: pid, product } });
+              router.push({
+                pathname: "/ViewProduct",
+                params: { productId: pid, product },
+              });
             }}
           >
             <Image
@@ -971,6 +1067,19 @@ const ReviewOrder = () => {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#4CAF50" />
+      </View>
+    );
+
+  if (checkoutError)
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>{checkoutError}</Text>
+        <TouchableOpacity style={styles.shopButton} onPress={fetchCartProducts}>
+          <Text style={styles.shopButtonText}>Retry Checkout</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => router.back()}>
+          <Text style={styles.emptyText}>Back to Cart</Text>
+        </TouchableOpacity>
       </View>
     );
 
@@ -1411,6 +1520,7 @@ const ReviewOrder = () => {
         <TouchableOpacity
           style={styles.proceedButton}
           onPress={handleProceedToPayment}
+          disabled={savingAddress}
         >
           <Image source={require("../assets/via-farm-img/icons/UpArrow.png")} />
           <Text allowFontScaling={false} style={styles.proceedButtonText}>
@@ -1495,18 +1605,21 @@ const ReviewOrder = () => {
                       onPress={() => {
                         closeModal();
                         setTimeout(() => {
-                          router.push({ pathname: '/aditAddress', params: {
-                            address: {
-                              id: address.id,
-                              pincode: address.pincode,
-                              houseNumber: address.houseNumber || "",
-                              locality: address.locality || "",
-                              city: address.city || "",
-                              district: address.district || "",
-                              isDefault: address.isDefault || false,
-                              name: address.name || "Buyer",
+                          router.push({
+                            pathname: "/aditAddress",
+                            params: {
+                              address: {
+                                id: address.id,
+                                pincode: address.pincode,
+                                houseNumber: address.houseNumber || "",
+                                locality: address.locality || "",
+                                city: address.city || "",
+                                district: address.district || "",
+                                isDefault: address.isDefault || false,
+                                name: address.name || "Buyer",
+                              },
                             },
-                          } });
+                          });
                         }, 300);
                       }}
                     >

@@ -1,8 +1,8 @@
 // ViewAllLocalBest.tsx
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from 'expo-router';
 import axios from "axios";
+import { useRouter } from "expo-router";
 import React, {
   useCallback,
   useEffect,
@@ -32,7 +32,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import LocalVendorr from "../components/common/LocalVendor";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 
 // ==================== ProductCard (with qty edit modal) ====================
 const ProductCard = React.memo(
@@ -781,7 +781,10 @@ const ViewAllLocalBest = () => {
           Alert.alert("Error", "Product id missing");
           return;
         }
-        router.push({ pathname: '/ViewProduct', params: { productId, product } });
+        router.push({
+          pathname: "/ViewProduct",
+          params: { productId, product },
+        });
       } catch (err) {
         console.error("openProductDetails error:", err);
         Alert.alert(
@@ -790,7 +793,7 @@ const ViewAllLocalBest = () => {
         );
       }
     },
-    [navigation],
+    [router],
   );
 
   // parse price helper
@@ -936,7 +939,7 @@ const ViewAllLocalBest = () => {
         </View>
       </View>
     );
-  }, [navigation, query, filters, slideAnim, tempFilters]);
+  }, [router, query, filters, slideAnim, tempFilters]);
 
   const handleRetry = useCallback(() => {
     setError(null);

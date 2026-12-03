@@ -1,6 +1,7 @@
-import { NavigationProp, useNavigation } from "@react-navigation/native";
 import axios from "axios";
-import React, { useState } from "react";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { getAuthErrorInfo } from "@/utility/authApiError";
 import {
   ActivityIndicator,
   Alert,
@@ -19,19 +20,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 
-const FORGET_API_BASE = "https://vi-farm-backend.onrender.com";
-
-type RootStackParamList = {
-  forgetOtpVerify: {
-    mobileNumber: string;
-    otp: any;
-  };
-};
+const FORGET_API_BASE = "https://api.viafarm.in";
 
 const ForgetPassword = () => {
   const [mobileNumber, setMobileNumber] = useState("");
   const [loading, setLoading] = useState(false);
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const router = useRouter();
 
   const handleGetOTP = async () => {
     if (!mobileNumber || mobileNumber.trim().length === 0) {
@@ -62,14 +56,16 @@ const ForgetPassword = () => {
 
         Alert.alert(
           "OTP Sent Successfully",
-          `Your OTP is: ${response.data.otp}`,
+          "Please check your mobile phone for the OTP.",
           [
             {
               text: "OK",
               onPress: () =>
-                router.push({ pathname: '/forgetOtpVerify', params: {
-                  mobileNumber: mobileNumber.trim( }),
-                  otp: response.data.otp,
+                router.push({
+                  pathname: "/(auth)/forgetOtpVerify",
+                  params: {
+                    mobileNumber: mobileNumber.trim(),
+                  },
                 }),
             },
           ],
@@ -78,15 +74,11 @@ const ForgetPassword = () => {
         Alert.alert("Error", response.data.message || "Something went wrong");
       }
     } catch (error) {
-      if (error.response) {
-        const msg =
-          error.response.data?.message || "This number is not registered";
-        Alert.alert("Error", msg);
-      } else if (error.request) {
-        Alert.alert("Error", "Network error. Please check your connection");
-      } else {
-        Alert.alert("Error", "Something went wrong. Please try again");
+      const info = getAuthErrorInfo(error, "This number is not registered");
+      if (info.isServerError) {
+        console.error("ForgetPassword error:", error);
       }
+      Alert.alert("Error", info.message);
     } finally {
       setLoading(false);
     }

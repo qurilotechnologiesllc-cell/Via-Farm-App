@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getAuthErrorInfo } from "@/utility/authApiError";
 import { AuthContext } from "../context/AuthContext";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 
@@ -60,8 +61,8 @@ export default function SetPasswordScreen(): JSX.Element {
         Alert.alert("Error", res?.message || "Failed to set password");
       }
     } catch (err: any) {
-      console.error("Set password error:", err);
-      Alert.alert("Error", err?.message || "Something went wrong");
+      const info = getAuthErrorInfo(err, "Something went wrong");
+      Alert.alert("Error", info.message);
     } finally {
       setLoading(false);
     }

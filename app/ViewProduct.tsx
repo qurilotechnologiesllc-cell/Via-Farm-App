@@ -2,9 +2,9 @@ import SuggestionCard from "@/components/myCard/SuggestionCard";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { goBack, navigate } from "expo-router/build/global-state/routing";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -25,7 +25,7 @@ import Responsive from "./Responsive";
 
 const { moderateScale, scale, verticalScale, normalizeFont } = Responsive;
 
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const { width: SCREEN_W } = Dimensions.get("window");
 
 const scaleFont = (size) => {
@@ -39,7 +39,6 @@ const scaleFont = (size) => {
 
 export default function ProductDetailScreen() {
   const { productId } = useLocalSearchParams();
-  const router = useRouter();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -380,7 +379,7 @@ export default function ProductDetailScreen() {
           }
         } else {
           showMessage("Product not found");
-          navigation.back?.();
+          router.back();
         }
       } catch (err) {
         console.error(
@@ -388,12 +387,12 @@ export default function ProductDetailScreen() {
           err?.response?.data ?? err.message,
         );
         showMessage("Failed to load product");
-        navigation.back?.();
+        router.back();
       } finally {
         setLoading(false);
       }
     },
-    [navigation, pincode, fetchAddresses],
+    [router, pincode, fetchAddresses],
   );
 
   useEffect(() => {
@@ -456,7 +455,6 @@ export default function ProductDetailScreen() {
             cartItemId: serverId,
           },
         }));
-        showMessage("Cart updated successfully");
         await fetchCart(); // Refresh cart count
       } else {
         // Revert on error
@@ -642,15 +640,15 @@ export default function ProductDetailScreen() {
   };
 
   const openVendorMap = () => {
-    router.push({ pathname: '/map' });
+    router.push({ pathname: "/map" });
   };
 
   const openRecommended = (id) => {
     if (!id) return;
-    navigation.push?.({
+    router.push({
       pathname: "/ViewOrderProduct",
       params: { productId: id },
-    }) || navigation.navigate?.("ViewOrderProduct", { productId: id });
+    });
   };
 
   const openVendorDetails = () => {
@@ -660,7 +658,7 @@ export default function ProductDetailScreen() {
       showMessage("Vendor not available");
       return;
     }
-    navigation.navigate?.("VendorsDetails", { vendorId: vid });
+    router.push({ pathname: "/VendorsDetails", params: { vendorId: vid } });
   };
 
   // Address modal functions
@@ -704,11 +702,11 @@ export default function ProductDetailScreen() {
   };
 
   const headerWishlistPress = () => {
-    router.push({ pathname: '/wishlist' });
+    router.push({ pathname: "/wishlist" });
   };
 
   const headerCartPress = () => {
-    router.push({ pathname: '/OnlyRoutingCart' });
+    router.push({ pathname: "/OnlyRoutingCart" });
   };
 
   if (loading) {
@@ -1055,7 +1053,7 @@ export default function ProductDetailScreen() {
 
               <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate?.("SeeAllReview", { vendor, reviews })
+                  router.push({ pathname: "/SeeAllReview", params: { vendor: JSON.stringify(vendor), reviews: JSON.stringify(reviews) } })
                 }
                 style={styles.seeAllBtn}
                 activeOpacity={0.7}

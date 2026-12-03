@@ -1,12 +1,14 @@
 // VendorProfile.js
-import { Ionicons } from "@expo/vector-icons";
 import { AuthContext } from "@/app/context/AuthContext";
+import DeliveryRadiusSelector from "@/components/common/DeliveryRadiusSelector";
+import LocationPickerFields from "@/components/common/LocationPickerFields";
+import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import * as FileSystem from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
-import { router, useNavigation } from "expo-router";
+import { useRouter } from "expo-router";
 import { goBack } from "expo-router/build/global-state/routing";
 import { useContext, useEffect, useState } from "react";
 import {
@@ -25,17 +27,15 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import DeliveryRadiusSelector from "@/components/common/DeliveryRadiusSelector";
-import LocationPickerFields from "@/components/common/LocationPickerFields";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 import {
   createLocationPayload,
   normalizeApiLocation,
   normalizeReverseGeocodeAddress,
-} from "../utils/locationAddress";
+} from "@/utils/locationAddress";
 
 const { height } = Dimensions.get("window");
-const API_BASE = "https://vi-farm-backend.onrender.com";
+const API_BASE = "https://api.viafarm.in";
 const ExpoFileSystem = FileSystem as Record<string, any>;
 const ExpoImagePicker = ImagePicker as Record<string, any>;
 
@@ -871,78 +871,80 @@ const EditLocationModal = ({ visible, onClose, onSubmit, initialData }) => {
                   style={{ width: scale(32), height: scale(32) }}
                 />
               </TouchableOpacity>
-              <Text style={modalStyles.headerTitle}>Edit Location & Charges</Text>
+              <Text style={modalStyles.headerTitle}>
+                Edit Location & Charges
+              </Text>
               <View style={{ width: 40 }} />
             </View>
 
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            style={{ paddingHorizontal: moderateScale(20) }}
-          >
-            <Text style={modalStyles.sectionTitle}>Your Address</Text>
-
-            {/* USE CURRENT LOCATION */}
-            <TouchableOpacity
-              style={modalStyles.locationButton}
-              onPress={handleUseCurrentLocation}
-              disabled={locLoading}
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              style={{ paddingHorizontal: moderateScale(20) }}
             >
-              {locLoading ? (
-                <ActivityIndicator color="#00B0FF" />
-              ) : (
-                <Ionicons name="locate" size={18} color="#00B0FF" />
-              )}
-              <Text style={modalStyles.locationButtonText}>
-                Use my current location
+              <Text style={modalStyles.sectionTitle}>Your Address</Text>
+
+              {/* USE CURRENT LOCATION */}
+              <TouchableOpacity
+                style={modalStyles.locationButton}
+                onPress={handleUseCurrentLocation}
+                disabled={locLoading}
+              >
+                {locLoading ? (
+                  <ActivityIndicator color="#00B0FF" />
+                ) : (
+                  <Ionicons name="locate" size={18} color="#00B0FF" />
+                )}
+                <Text style={modalStyles.locationButtonText}>
+                  Use my current location
+                </Text>
+              </TouchableOpacity>
+
+              <LocationPickerFields
+                country={country}
+                state={state}
+                district={district}
+                city={city}
+                pinCode={pinCode}
+                onCountryChange={setCountry}
+                onStateChange={setState}
+                onDistrictChange={setDistrict}
+                onCityChange={setCity}
+                onPinCodeChange={setPinCode}
+                disabled={loading || locLoading}
+                compact
+              />
+
+              <TextInput
+                style={modalStyles.textInput}
+                placeholder="House number / Street *"
+                value={houseNumber}
+                onChangeText={setHouseNumber}
+              />
+
+              <TextInput
+                style={modalStyles.textInput}
+                placeholder="Locality *"
+                value={locality}
+                onChangeText={setLocality}
+              />
+
+              <DeliveryRadiusSelector
+                value={deliveryRadius}
+                onChange={setDeliveryRadius}
+                disabled={loading || locLoading}
+              />
+            </ScrollView>
+
+            <TouchableOpacity
+              style={modalStyles.updateButton}
+              onPress={handleSubmit}
+              disabled={loading}
+            >
+              {loading && <ActivityIndicator color="#fff" />}
+              <Text style={modalStyles.updateButtonText}>
+                {loading ? "Updating..." : "Update Details"}
               </Text>
             </TouchableOpacity>
-
-            <LocationPickerFields
-              country={country}
-              state={state}
-              district={district}
-              city={city}
-              pinCode={pinCode}
-              onCountryChange={setCountry}
-              onStateChange={setState}
-              onDistrictChange={setDistrict}
-              onCityChange={setCity}
-              onPinCodeChange={setPinCode}
-              disabled={loading || locLoading}
-              compact
-            />
-
-            <TextInput
-              style={modalStyles.textInput}
-              placeholder="House number / Street *"
-              value={houseNumber}
-              onChangeText={setHouseNumber}
-            />
-
-            <TextInput
-              style={modalStyles.textInput}
-              placeholder="Locality *"
-              value={locality}
-              onChangeText={setLocality}
-            />
-
-            <DeliveryRadiusSelector
-              value={deliveryRadius}
-              onChange={setDeliveryRadius}
-              disabled={loading || locLoading}
-            />
-          </ScrollView>
-
-          <TouchableOpacity
-            style={modalStyles.updateButton}
-            onPress={handleSubmit}
-            disabled={loading}
-          >
-            {loading && <ActivityIndicator color="#fff" />}
-            <Text style={modalStyles.updateButtonText}>
-              {loading ? "Updating..." : "Update Details"}
-            </Text>
-          </TouchableOpacity>
           </View>
         </TouchableOpacity>
       </KeyboardAvoidingView>
@@ -1104,92 +1106,100 @@ const VendorProfile = () => {
             style={styles.profileSection}
             activeOpacity={0.9}
             onPress={() =>
-              router.push({ pathname: '/VendorProfileView', params: { user: fullUser } })
+              router.push({
+                pathname: "/VendorProfileView",
+                params: { user: JSON.stringify(fullUser) },
+              })
             }
           >
-          <TouchableOpacity
-            style={styles.ratingBadge}
-            onPress={() =>
-              router.push({ pathname: '/VendorProfileView', params: { user: fullUser } })
-            }
-          >
-            <Ionicons
-              name="star"
-              size={moderateScale(14)}
-              color="#F59E0B"
-            />
-            <Text allowFontScaling={false} style={styles.ratingText}>
-              {ratingText}
-            </Text>
-          </TouchableOpacity>
-
-          <View style={styles.profileInfo}>
-            <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.85}>
-              {userInfo?.image ? (
-                <Image
-                  source={{ uri: userInfo.image }}
-                  style={styles.avatarImage}
-                />
-              ) : (
-                <View style={styles.avatarFallback}>
-                  <Text allowFontScaling={false} style={styles.avatarText}>
-                    {getAvatarLetter(userInfo?.name)}
-                  </Text>
-                </View>
-              )}
+            <TouchableOpacity
+              style={styles.ratingBadge}
+              onPress={() =>
+                router.push({
+                  pathname: "/VendorProfileView",
+                  params: { user: JSON.stringify(fullUser) },
+                })
+              }
+            >
+              <Ionicons name="star" size={moderateScale(14)} color="#F59E0B" />
+              <Text allowFontScaling={false} style={styles.ratingText}>
+                {ratingText}
+              </Text>
             </TouchableOpacity>
-            <View style={styles.userInfo}>
-              <Text allowFontScaling={false} style={styles.userName}>
-                {userInfo?.name || "Vendor Name"}
-              </Text>
-              <Text allowFontScaling={false} style={styles.userPhone}>
-                +91 {userInfo?.phone || "Not added"}
-              </Text>
-              <Text allowFontScaling={false} style={styles.userPhone}>
-                {userInfo?.upiId || "Add your UPI ID"}
-              </Text>
-              <View style={styles.metaRow}>
-                <View style={styles.statusPill}>
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={moderateScale(14)}
-                    color="#1F8A4C"
+
+            <View style={styles.profileInfo}>
+              <TouchableOpacity
+                style={styles.avatarContainer}
+                activeOpacity={0.85}
+              >
+                {userInfo?.image ? (
+                  <Image
+                    source={{ uri: userInfo.image }}
+                    style={styles.avatarImage}
                   />
-                  <Text allowFontScaling={false} style={styles.statusPillText}>
-                    {statusText}
-                  </Text>
-                </View>
-                <View style={styles.locationPill}>
-                  <Ionicons
-                    name="location-outline"
-                    size={moderateScale(14)}
-                    color="#183153"
-                  />
-                  <Text
-                    allowFontScaling={false}
-                    numberOfLines={1}
-                    style={styles.locationPillText}
-                  >
-                    {primaryAddress}
-                  </Text>
+                ) : (
+                  <View style={styles.avatarFallback}>
+                    <Text allowFontScaling={false} style={styles.avatarText}>
+                      {getAvatarLetter(userInfo?.name)}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+              <View style={styles.userInfo}>
+                <Text allowFontScaling={false} style={styles.userName}>
+                  {userInfo?.name || "Vendor Name"}
+                </Text>
+                <Text allowFontScaling={false} style={styles.userPhone}>
+                  +91 {userInfo?.phone || "Not added"}
+                </Text>
+                <Text allowFontScaling={false} style={styles.userPhone}>
+                  {userInfo?.upiId || "Add your UPI ID"}
+                </Text>
+                <View style={styles.metaRow}>
+                  <View style={styles.statusPill}>
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={moderateScale(14)}
+                      color="#1F8A4C"
+                    />
+                    <Text
+                      allowFontScaling={false}
+                      style={styles.statusPillText}
+                    >
+                      {statusText}
+                    </Text>
+                  </View>
+                  <View style={styles.locationPill}>
+                    <Ionicons
+                      name="location-outline"
+                      size={moderateScale(14)}
+                      color="#183153"
+                    />
+                    <Text
+                      allowFontScaling={false}
+                      numberOfLines={1}
+                      style={styles.locationPillText}
+                    >
+                      {primaryAddress}
+                    </Text>
+                  </View>
                 </View>
               </View>
             </View>
-          </View>
-          <TouchableOpacity
-            style={styles.editButtonContainer}
-            onPress={() => setEditProfileModalVisible(true)}
-            activeOpacity={0.85}
-          >
-            <Ionicons
-              name="create-outline"
-              size={moderateScale(16)}
-              color="#0E7490"
-            />
-            <Text allowFontScaling={false} style={styles.editButtonText}>
-              Edit
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.editButtonContainer}
+              onPress={() => setEditProfileModalVisible(true)}
+              activeOpacity={0.85}
+            >
+              <Ionicons
+                name="create-outline"
+                size={moderateScale(16)}
+                color="#0E7490"
+              />
+              <Text allowFontScaling={false} style={styles.editButtonText}>
+                Edit
+              </Text>
+            </TouchableOpacity>
           </TouchableOpacity>
         </View>
 
@@ -1213,37 +1223,37 @@ const VendorProfile = () => {
             icon="pricetag-outline"
             title="My Coupons"
             subtitle="Your available discount coupons"
-            onPress={() => router.push({ pathname: '/MyCoupons' })}
+            onPress={() => router.push({ pathname: "/MyCoupons" })}
           />
           <ProfileMenuItem
             icon="language"
             title="Language"
             subtitle="Select your preferred language"
-            onPress={() => router.push({ pathname: '/Language' })}
+            onPress={() => router.push({ pathname: "/Language" })}
           />
           <ProfileMenuItem
             icon="headset-outline"
             title="Customer Support"
             subtitle="We are happy to assist you!"
-            onPress={() => router.push({ pathname: '/CustomerSupport' })}
+            onPress={() => router.push({ pathname: "/CustomerSupport" })}
           />
           <ProfileMenuItem
             icon="shield-checkmark-outline"
             title="Privacy&Policy"
             subtitle="We care about your safety"
-            onPress={() => navigation.navigate("Privacy&Policy")}
+            onPress={() => router.push("/Privacy&Policy")}
           />
           <ProfileMenuItem
             icon="information-circle-outline"
             title="About Us"
             subtitle="Get to know about us"
-            onPress={() => router.push({ pathname: '/AboutUs' })}
+            onPress={() => router.push({ pathname: "/AboutUs" })}
           />
           <ProfileMenuItem
             icon="star-outline"
             title="Rate Us"
             subtitle="Rate your experience on Play Store"
-            onPress={() => router.push({ pathname: '/RateUs' })}
+            onPress={() => router.push({ pathname: "/RateUs" })}
           />
         </View>
 
