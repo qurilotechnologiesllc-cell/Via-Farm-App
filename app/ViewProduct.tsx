@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
+  DeviceEventEmitter,
   Dimensions,
   FlatList,
   Image,
@@ -455,7 +456,8 @@ export default function ProductDetailScreen() {
             cartItemId: serverId,
           },
         }));
-        await fetchCart(); // Refresh cart count
+        DeviceEventEmitter.emit("cartUpdated");
+        await fetchCart();
       } else {
         // Revert on error
         setCartItems((prev) => {
@@ -515,6 +517,7 @@ export default function ProductDetailScreen() {
         if (!res.data?.success) {
           await fetchCart();
         } else {
+          DeviceEventEmitter.emit("cartUpdated");
           showMessage("Removed from cart");
           await fetchCart(); // Refresh cart count
         }
@@ -536,6 +539,7 @@ export default function ProductDetailScreen() {
         if (!res.data?.success) {
           await fetchCart();
         } else {
+          DeviceEventEmitter.emit("cartUpdated");
           showMessage("Quantity updated");
         }
       }

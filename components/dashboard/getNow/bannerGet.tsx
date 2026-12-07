@@ -1,6 +1,7 @@
+import { ScreenRefreshContext } from "@/hooks/use-screen-refresh";
 import { moderateScale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -21,6 +22,8 @@ const BannerGet = () => {
   const [banner, setBanner] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const registerRefresh = useContext(ScreenRefreshContext);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,11 +77,13 @@ const BannerGet = () => {
     };
 
     fetchBanner();
+    const unregister = registerRefresh?.(fetchBanner);
 
     return () => {
       cancelled = true;
+      unregister?.();
     };
-  }, []);
+  }, [registerRefresh]);
 
   const handlePress = () => {
     if (banner && banner.link) {

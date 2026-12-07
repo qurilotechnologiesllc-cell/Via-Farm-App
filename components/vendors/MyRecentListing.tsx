@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -96,6 +97,8 @@ const MyRecentListing = () => {
       setLoading(false);
     }
   };
+
+  useRefreshSection(fetchProducts);
 
   useEffect(() => {
     fetchProducts();

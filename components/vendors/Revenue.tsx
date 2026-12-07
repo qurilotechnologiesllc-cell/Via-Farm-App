@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 // Chart.jsx
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -96,6 +97,8 @@ const Chart = () => {
       if (mountedRef.current) setLoading(false);
     }
   };
+
+  useRefreshSection(fetchDashboard);
 
   useEffect(() => {
     fetchDashboard();

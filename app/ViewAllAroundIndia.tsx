@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import { useRouter } from "expo-router";
 import { goBack } from "expo-router/build/global-state/routing";
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -24,7 +24,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import LocalVendor from "../components/common/LocalVendor";
-import { AuthContext } from "./context/AuthContext";
 import { moderateScale, normalizeFont, scale } from "./Responsive";
 
 const API_BASE = "https://api.viafarm.in";
@@ -421,7 +420,6 @@ const ProductCard = ({
 // ----------------- ViewAllAroundIndia (parent) -----------------
 const ViewAllAroundIndia = () => {
   const router = useRouter();
-  const { fetchBuyerLocation } = useContext(AuthContext) || {};
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -862,8 +860,7 @@ const ViewAllAroundIndia = () => {
     fetchCart();
   };
 
-  const handleUpdateLocation = async () => {
-    await fetchBuyerLocation?.();
+  const handleUpdateLocation = () => {
     router.push({ pathname: "/profile" });
   };
 

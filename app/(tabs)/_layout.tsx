@@ -1,23 +1,24 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DeviceEventEmitter, Image, StyleSheet, Text, View } from "react-native";
 
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { moderateScale, normalizeFont, scale } from "../Responsive";
 
+const API_BASE = "https://api.viafarm.in";
+
 export default function TabLayout() {
-  const API_BASE = "https://api.viafarm.in";
+  const cartRequestId = useRef(0);
   const [cartCount, setCartCount] = useState(0);
 
-  const colorScheme = useColorScheme();
-
   /* ================= FETCH CART COUNT ================= */
-  const fetchCartCount = async () => {
+  const fetchCartCount = useCallback(async () => {
+    const requestId = ++cartRequestId.current;
     try {
       const token = await AsyncStorage.getItem("userToken");
+      if (requestId !== cartRequestId.current) return;
       if (!token) {
         setCartCount(0);
         return;
@@ -30,12 +31,10 @@ export default function TabLayout() {
         },
       });
 
-      if (!res.ok) {
-        setCartCount(0);
-        return;
-      }
+      if (!res.ok) return;
 
       const json = await res.json();
+      if (requestId !== cartRequestId.current) return;
 
       const items =
         json?.data?.items || json?.data?.cartItems || json?.cartItems || [];
@@ -43,22 +42,23 @@ export default function TabLayout() {
       setCartCount(Array.isArray(items) ? items.length : 0);
     } catch (error) {
       console.warn("fetchCartCount error:", error);
-      setCartCount(0);
     }
-  };
-
-  useEffect(() => {
-    fetchCartCount();
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      fetchCartCount();
-    }, []),
+      void fetchCartCount();
+    }, [fetchCartCount]),
   );
+
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener("cartUpdated", fetchCartCount);
+    return () => subscription.remove();
+  }, [fetchCartCount]);
 
   return (
     <Tabs
+      screenListeners={{ focus: fetchCartCount }}
       screenOptions={{
         tabBarStyle: styles.tabBar,
         tabBarActiveTintColor: "#fff",

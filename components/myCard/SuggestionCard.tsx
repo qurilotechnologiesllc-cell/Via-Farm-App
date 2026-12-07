@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  DeviceEventEmitter,
   Dimensions,
   FlatList,
   PixelRatio,
@@ -256,6 +257,7 @@ const SuggestionCard = ({ productId: propProductId }) => {
       );
 
       if (response?.data?.success) {
+        DeviceEventEmitter.emit("cartUpdated");
         await fetchCart();
         return true;
       } else {
@@ -307,6 +309,7 @@ const SuggestionCard = ({ productId: propProductId }) => {
       if (!res.data?.success) {
         throw new Error(res.data?.message || "Failed to update quantity");
       }
+      DeviceEventEmitter.emit("cartUpdated");
       return true;
     } catch (err) {
       console.error("updateCartItemQuantity error:", err);
@@ -333,6 +336,7 @@ const SuggestionCard = ({ productId: propProductId }) => {
       if (!res.data?.success) {
         throw new Error(res.data?.message || "Failed to remove item from cart");
       }
+      DeviceEventEmitter.emit("cartUpdated");
       return true;
     } catch (err) {
       console.error("removeCartItemFromServer error:", err);

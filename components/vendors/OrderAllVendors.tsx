@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 // screens/AllOrders.js
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -7,7 +8,6 @@ import {
   ActivityIndicator,
   Alert,
   Dimensions,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -87,7 +87,7 @@ export default function AllOrders() {
           0,
         );
 
-        const orderTypeVal = (o.orderType || o.type || "").toString();
+        const orderTypeVal = (o.orderType || o.deliveryType || o.type || "").toString();
 
         // remove comments if orderType is pickup (case-insensitive)
         const rawComments = o.comments || o.comment || "";
@@ -115,13 +115,14 @@ export default function AllOrders() {
               ? "₹0"
               : "₹0",
           orderType: orderTypeVal || "N/A",
+          shippingAddress: o.shippingAddress ?? o.deliveryAddress,
           paymentMethod: o.paymentMethod || "N/A",
           comments: commentsForUI,
           totalPrice: Number(o.totalPrice ?? o.total ?? 0),
           deliveredAt: o.createdAt
             ? new Date(o.createdAt).toLocaleString()
             : "N/A",
-          status: o.orderStatus || o.status || "Pending",
+          status: o.orderStatus || o.status || "In-process",
           productsRaw: products,
           originalDate: o.createdAt || o.updatedAt || null,
           __updating: false,
@@ -148,7 +149,8 @@ export default function AllOrders() {
       console.warn("Missing orderId for status update");
       return;
     }
-    const prevOrders = [...orders];
+    const previousOrder = orders.find((order) => order.id === orderId);
+    if (!previousOrder || previousOrder.__updating) return;
     const optimistic = (list) =>
       list.map((o) =>
         o.id === orderId ? { ...o, status: newStatus, __updating: true } : o,
@@ -176,10 +178,11 @@ export default function AllOrders() {
           resp &&
           resp.status >= 200 &&
           resp.status < 300 &&
-          (resp.data?.success || resp.data)
+          resp.data &&
+          resp.data.success !== false
         )
       ) {
-        throw new Error("Unexpected server response");
+        throw new Error(resp?.data?.message || "Unexpected server response");
       }
 
       const updated = resp.data?.data ?? resp.data ?? {};
@@ -203,8 +206,16 @@ export default function AllOrders() {
       console.error("Status update error:", err);
 
       // revert to previous state
-      setOrders(prevOrders);
-      setFilteredOrders(prevOrders);
+      const restoreOrder = (list) =>
+        list.map((order) => (order.id === orderId ? previousOrder : order));
+      setOrders(restoreOrder);
+      setFilteredOrders(restoreOrder);
+
+      const rejection = err?.response?.data;
+      if (rejection?.success === false && rejection.message) {
+        Alert.alert("Update failed", rejection.message);
+        return;
+      }
 
       // error messaging
       if (err?.response) {
@@ -328,6 +339,8 @@ export default function AllOrders() {
   const handleFilterApply = (newFilters) =>
     setFilters((prev) => ({ ...prev, ...newFilters }));
 
+  useRefreshSection(fetchOrders);
+
   useEffect(() => {
     fetchOrders();
   }, []);
@@ -359,11 +372,7 @@ export default function AllOrders() {
           </Text>
         </View>
       ) : (
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.ordersContainer}
-          showsVerticalScrollIndicator={true}
-        >
+        <View style={[styles.scrollView, styles.ordersContainer]}>
           {filteredOrders.map((order) => (
             <OrderCard
               key={order.id}
@@ -371,7 +380,7 @@ export default function AllOrders() {
               onStatusChange={handleStatusChange}
             />
           ))}
-        </ScrollView>
+        </View>
       )}
     </View>
   );

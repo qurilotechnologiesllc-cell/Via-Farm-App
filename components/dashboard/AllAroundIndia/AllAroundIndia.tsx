@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 // File: components/dashboard/localBest/AllAroundIndia_responsive.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -128,6 +129,8 @@ const AllAroundIndia = () => {
       setLoading(false);
     }
   };
+
+  useRefreshSection(fetchAllAroundIndia);
 
   useEffect(() => {
     fetchAllAroundIndia();

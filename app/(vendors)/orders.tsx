@@ -1,17 +1,21 @@
+import { ScreenRefreshContext, useScreenRefresh } from "@/hooks/use-screen-refresh";
 import Header from '@/components/vendors/Header'
 import React from 'react'
-import { ScrollView, StyleSheet } from 'react-native'
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import OrderAllVendors from '../../components/vendors/OrderAllVendors'
 import { moderateScale } from '../Responsive'
 
 const Order = () => {
+  const { register, refreshing, onRefresh } = useScreenRefresh();
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header />
-      <ScrollView style={styles.scroll} contentContainerStyle={{ paddingBottom:moderateScale(30) }}>
-        <OrderAllVendors />
-      </ScrollView>
+      <ScreenRefreshContext.Provider value={register}>
+        <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />} style={styles.scroll} contentContainerStyle={{ paddingBottom:moderateScale(30) }}>
+          <OrderAllVendors />
+        </ScrollView>
+      </ScreenRefreshContext.Provider>
     </SafeAreaView>
   )
 }

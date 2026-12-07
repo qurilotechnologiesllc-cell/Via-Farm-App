@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 import Card from "@/components/common/card";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -86,6 +87,8 @@ const CategoryCard = () => {
       setLoading(false);
     }
   };
+
+  useRefreshSection(fetchCategories);
 
   useEffect(() => {
     fetchCategories();

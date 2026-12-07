@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  DeviceEventEmitter,
   Dimensions,
   FlatList,
   PixelRatio,
@@ -336,6 +337,7 @@ const RelatedProduct = ({ productId: propProductId, cardWidth }) => {
       );
 
       if (response?.data?.success) {
+        DeviceEventEmitter.emit("cartUpdated");
         await fetchCart();
         return true;
       }
@@ -369,6 +371,7 @@ const RelatedProduct = ({ productId: propProductId, cardWidth }) => {
         },
       );
 
+      if (res.data?.success) DeviceEventEmitter.emit("cartUpdated");
       return res.data?.success ?? false;
     } catch (err) {
       console.error("updateCartItemQuantity error:", err);
@@ -389,6 +392,7 @@ const RelatedProduct = ({ productId: propProductId, cardWidth }) => {
         timeout: 10000,
       });
 
+      if (res.data?.success) DeviceEventEmitter.emit("cartUpdated");
       return res.data?.success ?? false;
     } catch (err) {
       console.error("removeCartItemFromServer error:", err);

@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 // screens/.../SmartPicks.js  (replace your current file with this)
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -13,7 +14,6 @@ import {
   Modal,
   PixelRatio,
   Platform,
-  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -64,7 +64,6 @@ const SmartPicks = () => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [favorites, setFavorites] = useState(new Set());
   const [showDropdown, setShowDropdown] = useState(false);
   const [cartItems, setCartItems] = useState({});
@@ -200,10 +199,9 @@ const SmartPicks = () => {
 
   // fetch products
   const fetchProducts = useCallback(
-    async (isRefresh = false) => {
+    async () => {
       try {
-        if (isRefresh) setRefreshing(true);
-        else setLoading(true);
+        setLoading(true);
 
         const token = await AsyncStorage.getItem("userToken");
         const res = await axios.get(`${API_BASE}${ENDPOINT}`, {
@@ -227,7 +225,6 @@ const SmartPicks = () => {
         setProducts([]);
       } finally {
         setLoading(false);
-        setRefreshing(false);
       }
     },
     [mapApiItemToProduct],
@@ -326,6 +323,10 @@ const SmartPicks = () => {
       setCategories(["All"]);
     }
   }, [selectedCategory]);
+
+  useRefreshSection(() => Promise.allSettled([
+    fetchProducts(), fetchWishlist(), fetchCart(), fetchCategories(),
+  ]));
 
   useEffect(() => {
     fetchProducts();
@@ -783,7 +784,7 @@ const SmartPicks = () => {
   );
 
   // loading placeholder
-  if (loading && !refreshing) {
+  if (loading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#007AFF" />
@@ -906,15 +907,6 @@ const SmartPicks = () => {
         contentContainerStyle={styles.listContainer}
         showsHorizontalScrollIndicator={false}
         style={styles.flatListStyle}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => {
-              fetchProducts(true);
-              fetchCart();
-            }}
-          />
-        }
         ListEmptyComponent={
           !loading && (
             <View style={styles.emptyContainer}>

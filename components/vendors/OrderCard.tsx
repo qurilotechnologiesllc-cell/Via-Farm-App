@@ -1,18 +1,17 @@
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
-import React, { useState } from "react";
+import { buildFullAddress } from "@/utils/locationAddress";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
   Image,
-  Pressable,
-  StyleSheet as RNStyleSheet,
   StyleSheet,
   Text,
   TouchableOpacity,
   View
 } from "react-native";
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 const PICKUP_STATUS_OPTIONS = [
   "In-process",
   "Confirmed",
@@ -34,54 +33,25 @@ const COLON_WIDTH = 10;
 const CARD_PADDING = 10;
 
 const OrderCard = ({ order = {}, onStatusChange }) => {
-  const deliveryType = (order.deliveryType || order.orderType || "").toString().toLowerCase();
-  const statusList =
-    deliveryType === "pickup" || deliveryType === "pick-up" || deliveryType === "pick up"
-      ? PICKUP_STATUS_OPTIONS
-      : DELIVERY_STATUS_OPTIONS;
-
-  const initialStatus =
-    (order.status && typeof order.status === "string")
-      ? order.status
-      : (statusList.length ? statusList[0] : "Pending");
-
-  const [status, setStatus] = useState(initialStatus);
+  const deliveryType = String(order.deliveryType || order.orderType || "").trim().toLowerCase();
+  const statusList = ["pickup", "pick-up", "pick up"].includes(deliveryType)
+    ? PICKUP_STATUS_OPTIONS
+    : DELIVERY_STATUS_OPTIONS;
+  const status = typeof order.status === "string" && order.status
+    ? order.status
+    : statusList[0];
   const [dropdownVisible, setDropdownVisible] = useState(false);
-  const [statusBtnLayout, setStatusBtnLayout] = useState(null);
-
-  React.useEffect(() => {
-    if (order && order.status && order.status !== status) {
-      setStatus(order.status);
-    }
-  }, [order.status]);
-
-  const openDropdown = () => {
-    if (order.__updating) return;
-    setDropdownVisible(true);
-  };
-  const closeDropdown = () => setDropdownVisible(false);
+  const shippingAddress = order.shippingAddress;
+  const address = typeof shippingAddress === "string"
+    ? shippingAddress.trim()
+    : shippingAddress?.fullAddress || shippingAddress?.formattedAddress ||
+      buildFullAddress(shippingAddress ?? undefined);
 
   const handleSelectStatus = (newStatus) => {
-    setStatus(newStatus);
     setDropdownVisible(false);
-
-    if (typeof onStatusChange === "function") {
-      try {
-        onStatusChange(order.id || order.orderId || order._id, newStatus);
-      } catch (e) {
-        console.warn("onStatusChange error:", e);
-      }
+    if (newStatus.toLowerCase() !== status.toLowerCase()) {
+      onStatusChange?.(order.id || order.orderId || order._id, newStatus);
     }
-  };
-
-  // compute constrained left for dropdown so it doesn't overflow the screen
-  const computeDropdownLeft = (btnLayout, panelWidth) => {
-    if (!btnLayout) return 8;
-    const margin = moderateScale(8);
-    const desiredLeft = btnLayout.x;
-    const maxLeft = width - panelWidth - margin;
-    const clamped = Math.min(Math.max(desiredLeft, margin), Math.max(maxLeft, margin));
-    return clamped;
   };
 
   return (
@@ -105,6 +75,14 @@ const OrderCard = ({ order = {}, onStatusChange }) => {
             <Text allowFontScaling={false} style={styles.colon}>:</Text>
             <Text allowFontScaling={false} style={styles.value}>{order.contact}</Text>
           </View>
+
+          {deliveryType === "delivery" && !!address && (
+            <View style={styles.row}>
+              <Text allowFontScaling={false} style={styles.label}>Delivery Address</Text>
+              <Text allowFontScaling={false} style={styles.colon}>:</Text>
+              <Text allowFontScaling={false} style={styles.value}>{address}</Text>
+            </View>
+          )}
 
           <View style={styles.row}>
             <Text allowFontScaling={false} style={styles.label}>Item</Text>
@@ -150,12 +128,11 @@ const OrderCard = ({ order = {}, onStatusChange }) => {
             ) : (
               <TouchableOpacity
                 style={styles.dropdown}
-                onPress={openDropdown}
+                onPress={() => setDropdownVisible((visible) => !visible)}
                 activeOpacity={0.8}
-                onLayout={(e) => {
-                  const { x, y, width: w, height: h } = e.nativeEvent.layout;
-                  setStatusBtnLayout({ x, y, width: w, height: h });
-                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Order status: ${status}`}
+                accessibilityState={{ expanded: dropdownVisible }}
               >
                 <Text allowFontScaling={false} style={styles.dropdownText}>{status}</Text>
                 <Image
@@ -167,47 +144,25 @@ const OrderCard = ({ order = {}, onStatusChange }) => {
             )}
           </View>
 
-          {/* Inline dropdown panel shown directly under status button */}
-          {dropdownVisible && statusBtnLayout && (
-            <Pressable style={styles.backdrop} onPress={closeDropdown}>
-              {(() => {
-                const panelWidth = Math.max(statusBtnLayout.width, moderateScale(140));
-                const left = computeDropdownLeft(statusBtnLayout, panelWidth);
-                const top = statusBtnLayout.y + statusBtnLayout.height + moderateScale(6);
-                // clamp top so panel not go below screen bottom (simple clamp)
-                const maxTop = height - moderateScale(48);
-                const finalTop = Math.min(top, Math.max(moderateScale(8), maxTop - moderateScale(120)));
-
+          {dropdownVisible && !order.__updating && (
+            <View style={styles.dropdownPanel}>
+              {statusList.map((option) => {
+                const selected = option.toLowerCase() === status.toLowerCase();
                 return (
-                  <View
-                    style={[
-                      styles.dropdownPanel,
-                      {
-                        top: finalTop,
-                        left,
-                        width: Math.min(panelWidth, Math.min(width - moderateScale(16), scale(420))),
-                      },
-                    ]}
+                  <TouchableOpacity
+                    key={option}
+                    style={[styles.optionRow, selected && styles.optionSelected]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => handleSelectStatus(option)}
                   >
-                    {statusList.map((opt) => {
-                      const isSelected = opt === status;
-                      return (
-                        <TouchableOpacity
-                          key={opt}
-                          style={[styles.optionRow, isSelected && styles.optionSelected]}
-                          onPress={() => handleSelectStatus(opt)}
-                          activeOpacity={0.8}
-                        >
-                          <Text allowFontScaling={false} style={[styles.optionText, isSelected && styles.optionTextSelected]}>
-                            {opt}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
+                    <Text allowFontScaling={false} style={[styles.optionText, selected && styles.optionTextSelected]}>
+                      {option}
+                    </Text>
+                  </TouchableOpacity>
                 );
-              })()}
-            </Pressable>
+              })}
+            </View>
           )}
         </View>
       </View>
@@ -297,26 +252,13 @@ const styles = StyleSheet.create({
   },
   arrowIcon: { width: moderateScale(14), height: moderateScale(14) },
 
-  backdrop: {
-    ...RNStyleSheet.absoluteFillObject,
-    backgroundColor: "transparent",
-    zIndex: 998,
-  },
-
   dropdownPanel: {
-    position: "absolute",
-    backgroundColor: "#fff",
-    borderRadius: moderateScale(5),
+    marginTop: moderateScale(6),
+    marginLeft: scale(LABEL_WIDTH + COLON_WIDTH),
+    borderRadius: moderateScale(8),
     borderWidth: scale(1),
     borderColor: "#E6E6E6",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: moderateScale(2) },
-    shadowOpacity: 0.12,
-    shadowRadius: moderateScale(8),
-    elevation: 20,
-    zIndex: 999,
-    left: moderateScale(10),
-    maxWidth: Math.min(width * 0.9, scale(420)),
+    overflow: "hidden",
   },
 
   optionRow: {

@@ -7,6 +7,8 @@ import { registerForPushNotificationsAsync } from "@/utility/notifications";
 import { handleAuthAxiosError } from "@/utility/authApiError";
 import { normalizeApiLocation } from "@/utils/locationAddress";
 
+const NO_BUYER_LOCATION = "No address found for this buyer.";
+
 export const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
@@ -468,9 +470,13 @@ function AuthProviderComponent({ children }) {
         return nextBuyerLocation;
       }
 
+      if (res.data?.message === NO_BUYER_LOCATION) return null;
+
       console.warn("fetchBuyerLocation: API responded non-success", res.data);
       return res.data || null;
     } catch (err) {
+      if (err?.response?.data?.message === NO_BUYER_LOCATION) return null;
+
       console.error(
         "fetchBuyerLocation error:",
         err?.response?.data || err.message || err,

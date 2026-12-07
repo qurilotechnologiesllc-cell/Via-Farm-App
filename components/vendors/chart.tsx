@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 import { moderateScale, normalizeFont, scale } from "@/app/Responsive";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -85,6 +86,8 @@ const Chart = () => {
       setLoading(false);
     }
   }, []);
+
+  useRefreshSection(() => fetchAnalytics(year));
 
   useEffect(() => {
     fetchAnalytics(year);

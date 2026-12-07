@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 import { moderateScale, scale } from "@/app/Responsive";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -28,34 +29,36 @@ const BannerCard = () => {
   const [loading, setLoading] = useState(true);
   const flatListRef = useRef(null);
 
-  useEffect(() => {
-    const fetchBanners = async () => {
-      try {
-        const token = await AsyncStorage.getItem("userToken");
+  const fetchBanners = async () => {
+    try {
+      const token = await AsyncStorage.getItem("userToken");
 
-        const res = await axios.get(`${BASE_URL}${ENDPOINT}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+      const res = await axios.get(`${BASE_URL}${ENDPOINT}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-        if (res.data.success && Array.isArray(res.data.data)) {
-          const formatted = res.data.data.map((item) => ({
-            id: item._id,
-            imageUrl: item.imageUrl,
-            link: item.link || null,
-          }));
-          setBanners(formatted);
-        } else {
-          console.warn("Invalid response format:", res.data);
-          setBanners([]);
-        }
-      } catch (err) {
-        console.log("Error fetching banners:", err.message);
+      if (res.data.success && Array.isArray(res.data.data)) {
+        const formatted = res.data.data.map((item) => ({
+          id: item._id,
+          imageUrl: item.imageUrl,
+          link: item.link || null,
+        }));
+        setBanners(formatted);
+      } else {
+        console.warn("Invalid response format:", res.data);
         setBanners([]);
-      } finally {
-        setLoading(false);
       }
-    };
+    } catch (err) {
+      console.log("Error fetching banners:", err.message);
+      setBanners([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useRefreshSection(fetchBanners);
+
+  useEffect(() => {
     fetchBanners();
   }, []);
 

@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 // OrdersScreen.jsx
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -5,7 +6,6 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -99,14 +99,15 @@ export default function OrdersScreen() {
               o.contact ||
               "N/A",
             item: itemNames,
-            orderType: o.orderType || "N/A",
+            orderType: o.orderType || o.deliveryType || o.type || "N/A",
+            shippingAddress: o.shippingAddress ?? o.deliveryAddress,
             quantity: totalQuantity.toString(),
             units,
             comments: o.comments || "",
             paymentMethod: o.paymentMethod || "N/A",
             price: `₹${Number(o.totalPrice || o.total || 0)}`,
             deliveredAt,
-            status: o.orderStatus || o.status || "Pending",
+            status: o.orderStatus || o.status || "In-process",
             raw: o,
             __updating: false,
           };
@@ -124,6 +125,8 @@ export default function OrdersScreen() {
     }
   };
 
+  useRefreshSection(fetchOrders);
+
   useEffect(() => {
     fetchOrders();
   }, []);
@@ -133,7 +136,8 @@ export default function OrdersScreen() {
       console.warn("Missing orderId for status update");
       return;
     }
-    const prevOrders = [...orders];
+    const previousOrder = orders.find((order) => order.id === orderId);
+    if (!previousOrder || previousOrder.__updating) return;
 
     // Optimistic update
     const optimistic = (list) =>
@@ -158,7 +162,6 @@ export default function OrdersScreen() {
       const payload = { status: newStatus };
       let lastErr = null;
       let successfulResp = null;
-      let usedUrl = null;
 
       for (let i = 0; i < candidateUrls.length; i++) {
         const url = candidateUrls[i];
@@ -173,30 +176,27 @@ export default function OrdersScreen() {
 
           if (resp && resp.status >= 200 && resp.status < 300) {
             successfulResp = resp;
-            usedUrl = url;
             break;
           } else {
             lastErr = new Error(`Non-2xx response ${resp?.status}`);
           }
         } catch (err) {
           lastErr = err;
-          if (err?.response?.status === 404) {
-            console.warn(
-              `[StatusUpdate] ${url} returned 404 — trying next candidate`,
-            );
-            continue;
-          } else {
-            console.warn(
-              `[StatusUpdate] ${url} failed:`,
-              err?.response?.status ?? err.message,
-            );
-            continue;
+          const rejection = err?.response?.data;
+          if (
+            err?.response?.status !== 404 ||
+            (rejection?.success === false && rejection.message)
+          ) {
+            throw err;
           }
         }
       }
 
       if (!successfulResp)
         throw lastErr || new Error("All endpoint attempts failed");
+      if (successfulResp.data?.success === false) {
+        throw new Error(successfulResp.data.message || "Could not update order status");
+      }
 
       const updated = successfulResp.data?.data ?? successfulResp.data ?? {};
       const serverStatus = updated.orderStatus ?? updated.status ?? newStatus;
@@ -213,7 +213,15 @@ export default function OrdersScreen() {
       console.error("Status update error:", err);
 
       // revert
-      setOrders(prevOrders);
+      setOrders((prev) =>
+        prev.map((order) => (order.id === orderId ? previousOrder : order)),
+      );
+
+      const rejection = err?.response?.data;
+      if (rejection?.success === false && rejection.message) {
+        Alert.alert("Update failed", rejection.message);
+        return;
+      }
 
       // user-friendly alerts
       if (err?.response) {
@@ -265,10 +273,7 @@ export default function OrdersScreen() {
           <ActivityIndicator size="large" color="#0AA1FF" />
         </View>
       ) : (
-        <ScrollView
-          contentContainerStyle={styles.container}
-          showsVerticalScrollIndicator
-        >
+        <View style={styles.container}>
           {orders.length > 0 ? (
             orders.map((o) => (
               <OrderCard
@@ -282,7 +287,7 @@ export default function OrdersScreen() {
               No orders today
             </Text>
           )}
-        </ScrollView>
+        </View>
       )}
     </View>
   );

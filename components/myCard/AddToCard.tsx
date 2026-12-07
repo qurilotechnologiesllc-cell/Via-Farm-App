@@ -1,3 +1,4 @@
+import { useScreenRefresh } from "@/hooks/use-screen-refresh";
 // MyCart.jsx
 import Responsive from "@/app/Responsive";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,6 +18,7 @@ import {
   Modal,
   PanResponder,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -176,8 +178,10 @@ const MyCart = () => {
     }
   };
 
+  const { register, refreshing, onRefresh } = useScreenRefresh();
+
   const fetchCartItems = useCallback(
-    async (tokenArg) => {
+    async (tokenArg?: string) => {
       if (vendorSelectionPending.current) return;
       const requestId = ++cartRequestId.current;
       const token = tokenArg ?? (await getAuthToken());
@@ -391,15 +395,15 @@ const MyCart = () => {
     init();
 
     const sub = DeviceEventEmitter.addListener("cartUpdated", () => {
-      getAuthToken().then((token) => {
-        if (token) fetchCartItems(token);
-      });
+      void fetchCartItems();
     });
 
     return () => {
       sub.remove();
     };
   }, [fetchCartItems]);
+
+  useEffect(() => register(fetchCartItems), [register, fetchCartItems]);
 
   // update quantity (server + optimistic UI)
   const updateQuantity = async (itemId, newQty) => {
@@ -449,8 +453,7 @@ const MyCart = () => {
         );
         fetchCartItems(token);
       } else {
-        // refresh server truth
-        fetchCartItems(token);
+        DeviceEventEmitter.emit("cartUpdated");
       }
     } catch (e) {
       console.error("Update Error:", e);
@@ -494,7 +497,7 @@ const MyCart = () => {
         console.warn("Delete failed", json);
         fetchCartItems(token);
       } else {
-        fetchCartItems(token);
+        DeviceEventEmitter.emit("cartUpdated");
       }
     } catch (e) {
       console.error("Remove Error:", e);
@@ -945,6 +948,7 @@ const MyCart = () => {
         config,
       );
       if (!order?.success) throw new Error(order?.message || "Could not place order.");
+      DeviceEventEmitter.emit("cartUpdated");
       closePickupModal(() => {
         setShowSuccessModal(true);
         setTimeout(() => {
@@ -1195,13 +1199,15 @@ const MyCart = () => {
       </View>
 
       {/* Scrollable Content */}
-      {vendors.length === 0 && !loading ? (
-        <EmptyCart />
-      ) : (
-        <ScrollView
-          contentContainerStyle={{ paddingBottom: moderateScale(100) }}
-          showsVerticalScrollIndicator={false}
-        >
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: vendors.length > 0 ? moderateScale(100) : 0 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        {vendors.length === 0 && !loading ? (
+          <EmptyCart />
+        ) : (
+          <>
           {/* Vendor Sections */}
           <View style={styles.vendorsContainer}>
             {vendors.map((vendor) => (
@@ -1522,8 +1528,9 @@ const MyCart = () => {
           )}
 
           {selectedVendorItems.length > 0 && <SuggestionCard />}
-        </ScrollView>
-      )}
+          </>
+        )}
+      </ScrollView>
 
       {/* Fixed Checkout Button - Only show if there's a selected vendor with items */}
       {selectedVendor && selectedVendorItems.length > 0 && (

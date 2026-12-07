@@ -117,6 +117,11 @@ const ProfileScreen = () => {
   const loadSavedLocation = async () => {
     try {
       const locationData = await fetchBuyerLocation?.();
+      if (locationData === null && user?.role?.trim().toLowerCase() === "buyer") {
+        setLocationModalVisible(true);
+        return;
+      }
+
       if (locationData && locationData.success !== false) {
         setSavedLocation(locationData);
 
@@ -333,7 +338,9 @@ const ProfileScreen = () => {
     }
 
     setLocationModalVisible(true);
+  };
 
+  const animateLocationModalIn = () => {
     Animated.timing(locationSlideAnim, {
       toValue: 0,
       duration: 300,
@@ -798,6 +805,7 @@ const ProfileScreen = () => {
         visible={locationModalVisible}
         transparent={true}
         animationType="none"
+        onShow={animateLocationModalIn}
         onRequestClose={handleCloseLocationModal}
       >
         <KeyboardAvoidingView

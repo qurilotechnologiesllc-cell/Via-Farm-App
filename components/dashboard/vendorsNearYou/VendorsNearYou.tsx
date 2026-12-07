@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -88,6 +89,8 @@ const ViewVendors = ({ title = "Vendors Near You" }) => {
       setLoading(false);
     }
   };
+
+  useRefreshSection(fetchVendorsNearYou);
 
   useEffect(() => {
     fetchVendorsNearYou();

@@ -1,3 +1,4 @@
+import { useRefreshSection } from "@/hooks/use-screen-refresh";
 // LocalBest_responsive.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -116,6 +117,8 @@ const LocalBest = () => {
       setLoading(false);
     }
   };
+
+  useRefreshSection(fetchLocalBest);
 
   useEffect(() => {
     fetchLocalBest();
