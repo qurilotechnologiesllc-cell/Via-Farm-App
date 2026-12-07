@@ -11,6 +11,7 @@ import {
   Image,
   ScrollView,
   Share,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -27,8 +28,9 @@ export default function PaymentScreen() {
   const [paymentInfo, setPaymentInfo] = useState(null);
   const [polling, setPolling] = useState(false);
   const [paid, setPaid] = useState(false);
+  const [reportedPayment, setReportedPayment] = useState(false);
 
-  const pollRef = useRef(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const attemptsRef = useRef(0);
 
   const { addressId, deliveryType, comments, paymentMethod, slotDate, slotStartTime, slotEndTime } =
@@ -270,7 +272,7 @@ export default function PaymentScreen() {
           extra,
         );
 
-        if (!found) {
+        if (!pollRef.current || !found) {
           // console.log("⏳ No endpoint response, retrying...");
           return;
         }
@@ -380,13 +382,10 @@ export default function PaymentScreen() {
           text: "Yes, I Paid",
           style: "default",
           onPress: () => {
-            setPaid(true);
+            setReportedPayment(true);
             setPolling(false);
             if (pollRef.current) clearInterval(pollRef.current);
-            Alert.alert(
-              "✅ Thank You!",
-              "Your payment has been recorded. Vendor will confirm shortly.",
-            );
+            pollRef.current = null;
           },
         },
       ],
@@ -421,6 +420,37 @@ export default function PaymentScreen() {
       if (pollRef.current) clearInterval(pollRef.current);
     };
   }, []);
+
+  if (reportedPayment) {
+    return (
+      <SafeAreaView style={thankYouStyles.screen}>
+        <ScrollView contentContainerStyle={thankYouStyles.center}>
+          <View style={thankYouStyles.content}>
+            <Text accessibilityRole="header" style={thankYouStyles.title}>
+              Thank You!
+            </Text>
+            <Text style={thankYouStyles.message}>
+              Your payment is awaiting confirmation.
+            </Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={thankYouStyles.button}
+              onPress={() => router.replace("/(tabs)")}
+            >
+              <Text style={thankYouStyles.buttonText}>Home Page</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={thankYouStyles.button}
+              onPress={() => router.replace("/Donate")}
+            >
+              <Text style={thankYouStyles.buttonText}>Continue to Donate Page</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
 
   if (loading) {
     return (
@@ -839,3 +869,28 @@ export default function PaymentScreen() {
     </SafeAreaView>
   );
 }
+
+const thankYouStyles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#F0F0F0" },
+  center: {
+    flexGrow: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: scale(35),
+    paddingVertical: 24,
+  },
+  content: { width: "100%", maxWidth: 420 },
+  title: { color: "#000", fontSize: 26, fontWeight: "700" },
+  message: { color: "#111", fontSize: 14, marginTop: 14 },
+  button: {
+    minHeight: 40,
+    marginTop: 20,
+    borderRadius: 8,
+    backgroundColor: "#23A240",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  buttonText: { color: "#fff", fontSize: 14, fontWeight: "700", textAlign: "center" },
+});
