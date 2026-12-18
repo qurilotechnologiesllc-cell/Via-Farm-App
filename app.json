@@ -26,12 +26,7 @@
       "permissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
-      ],
-      "config": {
-        "googleMaps": {
-          "apiKey": "AIzaSyCG4EdVELDakzLL4zmxPzC9JKASgqFnvZc"
-        }
-      }
+      ]
     },
     "web": {
       "output": "static",
@@ -42,6 +37,7 @@
       [
         "react-native-maps",
         {
+          "androidGoogleMapsApiKey": "AIzaSyCG4EdVELDakzLL4zmxPzC9JKASgqFnvZc",
           "iosGoogleMapsApiKey": "AIzaSyAgYHdXDxuvLvRlnc0wd4wH7JoJQo9GRQk"
         }
       ],
