@@ -1,4 +1,5 @@
 import LocationPickerFields from "@/components/common/LocationPickerFields";
+import { handleDeleteAccountPress } from "@/utils/deleteAccount";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -33,6 +34,43 @@ import {
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const API_BASE = "https://api.viafarm.in";
+
+type ProfileMenuItemProps = {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle: string;
+  onPress: () => void;
+  showArrow?: boolean;
+};
+
+const ProfileMenuItem = ({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  showArrow = true,
+}: ProfileMenuItemProps) => (
+  <TouchableOpacity
+    style={styles.menuItem}
+    onPress={onPress}
+    activeOpacity={0.7}
+  >
+    <View style={styles.menuItemLeft}>
+      <View style={styles.iconContainer}>
+        <Ionicons name={icon} size={20} color="#666" />
+      </View>
+      <View style={styles.menuItemText}>
+        <Text allowFontScaling={false} style={styles.menuItemTitle}>
+          {title}
+        </Text>
+        <Text allowFontScaling={false} style={styles.menuItemSubtitle}>
+          {subtitle}
+        </Text>
+      </View>
+    </View>
+    {showArrow && <Ionicons name="chevron-forward" size={18} color="#ccc" />}
+  </TouchableOpacity>
+);
 
 const ProfileScreen = () => {
   const router = useRouter();
@@ -466,35 +504,6 @@ const ProfileScreen = () => {
     ]);
   };
 
-  const ProfileMenuItem = ({
-    icon,
-    title,
-    subtitle,
-    onPress,
-    showArrow = true,
-  }) => (
-    <TouchableOpacity
-      style={styles.menuItem}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <View style={styles.menuItemLeft}>
-        <View style={styles.iconContainer}>
-          <Ionicons name={icon} size={20} color="#666" />
-        </View>
-        <View style={styles.menuItemText}>
-          <Text allowFontScaling={false} style={styles.menuItemTitle}>
-            {title}
-          </Text>
-          <Text allowFontScaling={false} style={styles.menuItemSubtitle}>
-            {subtitle}
-          </Text>
-        </View>
-      </View>
-      {showArrow && <Ionicons name="chevron-forward" size={18} color="#ccc" />}
-    </TouchableOpacity>
-  );
-
   const getAvatarLetter = () => {
     if (userInfo.name && userInfo.name.length > 0) {
       return userInfo.name.charAt(0).toUpperCase();
@@ -626,11 +635,21 @@ const ProfileScreen = () => {
             onPress={handleAboutPress}
           />
 
+          {/* TODO: Show Rate Us on iOS once the App Store URL is available. */}
+          {Platform.OS !== "ios" && (
+            <ProfileMenuItem
+              icon="star-outline"
+              title="Rate Us"
+              subtitle="Rate your experience on Play Store"
+              onPress={handleRatePress}
+            />
+          )}
+
           <ProfileMenuItem
-            icon="star-outline"
-            title="Rate Us"
-            subtitle="Rate your experience on Play Store"
-            onPress={handleRatePress}
+            icon="trash-outline"
+            title="Delete Account"
+            subtitle="Permanently delete your account and data"
+            onPress={handleDeleteAccountPress}
           />
         </View>
 

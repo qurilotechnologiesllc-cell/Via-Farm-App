@@ -1,3 +1,4 @@
+import { formatAddressField } from "@/utils/locationAddress";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -7,6 +8,8 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -110,7 +113,7 @@ const AddNewAddress = () => {
       if (missing.length > 0) {
         Alert.alert(
           "Error",
-          `Please fill all required fields: ${missing.join(", ")}`,
+          `Please fill all required fields: ${missing.map(formatAddressField).join(", ")}`,
         );
         return;
       }
@@ -200,160 +203,166 @@ const AddNewAddress = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={handleCancel} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#000" />
-        </TouchableOpacity>
-        <Text allowFontScaling={false} style={styles.headerTitle}>
-          Add New Address
-        </Text>
-        <View style={{ width: scale(24) }} />
-      </View>
-
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        {/* 📍 Use Current Location */}
-        <View style={styles.locationBox}>
-          <TouchableOpacity
-            style={[
-              styles.locationButton,
-              locating && styles.locationButtonDisabled,
-            ]}
-            onPress={handleUseCurrentLocation}
-            disabled={locating}
-          >
-            <Ionicons name="location" size={20} color="#3b82f6" />
-            <Text allowFontScaling={false} style={styles.locationText}>
-              {locating ? "Fetching location..." : "Use Current Location"}
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={handleCancel} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color="#000" />
+          </TouchableOpacity>
+          <Text allowFontScaling={false} style={styles.headerTitle}>
+            Add New Address
+          </Text>
+          <View style={{ width: scale(24) }} />
+        </View>
+
+        <ScrollView
+          style={styles.scrollView}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* 📍 Use Current Location */}
+          <View style={styles.locationBox}>
+            <TouchableOpacity
+              style={[
+                styles.locationButton,
+                locating && styles.locationButtonDisabled,
+              ]}
+              onPress={handleUseCurrentLocation}
+              disabled={locating}
+            >
+              <Ionicons name="location" size={20} color="#3b82f6" />
+              <Text allowFontScaling={false} style={styles.locationText}>
+                {locating ? "Fetching location..." : "Use Current Location"}
+              </Text>
+              {locating && (
+                <ActivityIndicator
+                  size="small"
+                  color="#3b82f6"
+                  style={{ marginLeft: moderateScale(10) }}
+                />
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {/* Address Form */}
+          <View style={styles.section}>
+            <Text allowFontScaling={false} style={styles.sectionTitle}>
+              Address Details *
             </Text>
-            {locating && (
-              <ActivityIndicator
-                size="small"
-                color="#3b82f6"
-                style={{ marginLeft: moderateScale(10) }}
+
+            <TextInput
+              style={styles.textInput}
+              placeholder="Pin Code *"
+              keyboardType="number-pad"
+              value={formData.pinCode}
+              onChangeText={(value) => handleInputChange("pinCode", value)}
+              placeholderTextColor="#999"
+              maxLength={6}
+              editable={!loading}
+              allowFontScaling={false}
+            />
+
+            <TextInput
+              style={styles.textInput}
+              placeholder="House Number / Block / Street *"
+              value={formData.houseNumber}
+              onChangeText={(value) => handleInputChange("houseNumber", value)}
+              placeholderTextColor="#999"
+              editable={!loading}
+              allowFontScaling={false}
+            />
+
+            <TextInput
+              style={styles.textInput}
+              placeholder="Locality / Town *"
+              value={formData.locality}
+              onChangeText={(value) => handleInputChange("locality", value)}
+              placeholderTextColor="#999"
+              editable={!loading}
+              allowFontScaling={false}
+            />
+
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.textInput, styles.halfInput]}
+                placeholder="City *"
+                value={formData.city}
+                onChangeText={(value) => handleInputChange("city", value)}
+                placeholderTextColor="#999"
+                editable={!loading}
+                allowFontScaling={false}
               />
-            )}
+              <TextInput
+                style={[styles.textInput, styles.halfInput]}
+                placeholder="District *"
+                value={formData.district}
+                onChangeText={(value) => handleInputChange("district", value)}
+                placeholderTextColor="#999"
+                editable={!loading}
+                allowFontScaling={false}
+              />
+            </View>
+
+            <TextInput
+              style={styles.textInput}
+              placeholder="State *"
+              value={formData.state}
+              onChangeText={(value) => handleInputChange("state", value)}
+              placeholderTextColor="#999"
+              editable={!loading}
+              allowFontScaling={false}
+            />
+
+            <View style={styles.switchContainer}>
+              <Switch
+                value={isDefaultAddress}
+                onValueChange={setIsDefaultAddress}
+                trackColor={{ false: "#f0f0f0", true: "#3b82f6" }}
+                thumbColor="#fff"
+                disabled={loading}
+              />
+              <Text allowFontScaling={false} style={styles.switchLabel}>
+                Make this my default address
+              </Text>
+            </View>
+          </View>
+
+          <View style={{ height: scale(100) }} />
+        </ScrollView>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <TouchableOpacity
+            style={styles.cancelButton}
+            onPress={handleCancel}
+            disabled={loading}
+          >
+            <Text allowFontScaling={false} style={styles.cancelButtonText}>
+              Cancel
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.saveButton, loading && styles.saveButtonDisabled]}
+            onPress={handleSave}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator
+                color="#fff"
+                size="small"
+                style={{ marginRight: 8 }}
+              />
+            ) : null}
+            <Text allowFontScaling={false} style={styles.saveButtonText}>
+              {loading ? "Saving..." : "Save Address"}
+            </Text>
           </TouchableOpacity>
         </View>
-
-        {/* Address Form */}
-        <View style={styles.section}>
-          <Text allowFontScaling={false} style={styles.sectionTitle}>
-            Address Details *
-          </Text>
-
-          <TextInput
-            style={styles.textInput}
-            placeholder="Pin Code *"
-            keyboardType="number-pad"
-            value={formData.pinCode}
-            onChangeText={(value) => handleInputChange("pinCode", value)}
-            placeholderTextColor="#999"
-            maxLength={6}
-            editable={!loading}
-            allowFontScaling={false}
-          />
-
-          <TextInput
-            style={styles.textInput}
-            placeholder="House Number / Block / Street *"
-            value={formData.houseNumber}
-            onChangeText={(value) => handleInputChange("houseNumber", value)}
-            placeholderTextColor="#999"
-            editable={!loading}
-            allowFontScaling={false}
-          />
-
-          <TextInput
-            style={styles.textInput}
-            placeholder="Locality / Town *"
-            value={formData.locality}
-            onChangeText={(value) => handleInputChange("locality", value)}
-            placeholderTextColor="#999"
-            editable={!loading}
-            allowFontScaling={false}
-          />
-
-          <View style={styles.row}>
-            <TextInput
-              style={[styles.textInput, styles.halfInput]}
-              placeholder="City *"
-              value={formData.city}
-              onChangeText={(value) => handleInputChange("city", value)}
-              placeholderTextColor="#999"
-              editable={!loading}
-              allowFontScaling={false}
-            />
-            <TextInput
-              style={[styles.textInput, styles.halfInput]}
-              placeholder="District *"
-              value={formData.district}
-              onChangeText={(value) => handleInputChange("district", value)}
-              placeholderTextColor="#999"
-              editable={!loading}
-              allowFontScaling={false}
-            />
-          </View>
-
-          <TextInput
-            style={styles.textInput}
-            placeholder="State *"
-            value={formData.state}
-            onChangeText={(value) => handleInputChange("state", value)}
-            placeholderTextColor="#999"
-            editable={!loading}
-            allowFontScaling={false}
-          />
-
-          <View style={styles.switchContainer}>
-            <Switch
-              value={isDefaultAddress}
-              onValueChange={setIsDefaultAddress}
-              trackColor={{ false: "#f0f0f0", true: "#3b82f6" }}
-              thumbColor="#fff"
-              disabled={loading}
-            />
-            <Text allowFontScaling={false} style={styles.switchLabel}>
-              Make this my default address
-            </Text>
-          </View>
-        </View>
-
-        <View style={{ height: scale(100) }} />
-      </ScrollView>
-
-      {/* Footer */}
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={styles.cancelButton}
-          onPress={handleCancel}
-          disabled={loading}
-        >
-          <Text allowFontScaling={false} style={styles.cancelButtonText}>
-            Cancel
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.saveButton, loading && styles.saveButtonDisabled]}
-          onPress={handleSave}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator
-              color="#fff"
-              size="small"
-              style={{ marginRight: 8 }}
-            />
-          ) : null}
-          <Text allowFontScaling={false} style={styles.saveButtonText}>
-            {loading ? "Saving..." : "Save Address"}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

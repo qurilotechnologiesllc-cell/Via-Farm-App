@@ -2,6 +2,7 @@
 import { AuthContext } from "@/app/context/AuthContext";
 import DeliveryRadiusSelector from "@/components/common/DeliveryRadiusSelector";
 import LocationPickerFields from "@/components/common/LocationPickerFields";
+import { handleDeleteAccountPress } from "@/utils/deleteAccount";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -38,6 +39,36 @@ const { height } = Dimensions.get("window");
 const API_BASE = "https://api.viafarm.in";
 const ExpoFileSystem = FileSystem as Record<string, any>;
 const ExpoImagePicker = ImagePicker as Record<string, any>;
+
+type ProfileMenuItemProps = {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle: string;
+  onPress: () => void;
+};
+
+const ProfileMenuItem = ({ icon, title, subtitle, onPress }: ProfileMenuItemProps) => (
+  <TouchableOpacity
+    style={styles.menuItem}
+    activeOpacity={0.7}
+    onPress={onPress}
+  >
+    <View style={styles.menuItemLeft}>
+      <View style={styles.iconContainer}>
+        <Ionicons name={icon} size={moderateScale(20)} color="#666" />
+      </View>
+      <View style={styles.menuItemText}>
+        <Text allowFontScaling={false} style={styles.menuItemTitle}>
+          {title}
+        </Text>
+        <Text allowFontScaling={false} style={styles.menuItemSubtitle}>
+          {subtitle}
+        </Text>
+      </View>
+    </View>
+    <Ionicons name="chevron-forward" size={moderateScale(16)} color="#ccc" />
+  </TouchableOpacity>
+);
 
 // ---------------- EditProfileModal ----------------
 
@@ -1046,29 +1077,6 @@ const VendorProfile = () => {
     userInfo?.address?.country ||
     "Set your business location";
 
-  const ProfileMenuItem = ({ icon, title, subtitle, onPress }) => (
-    <TouchableOpacity
-      style={styles.menuItem}
-      activeOpacity={0.7}
-      onPress={onPress}
-    >
-      <View style={styles.menuItemLeft}>
-        <View style={styles.iconContainer}>
-          <Ionicons name={icon} size={moderateScale(20)} color="#666" />
-        </View>
-        <View style={styles.menuItemText}>
-          <Text allowFontScaling={false} style={styles.menuItemTitle}>
-            {title}
-          </Text>
-          <Text allowFontScaling={false} style={styles.menuItemSubtitle}>
-            {subtitle}
-          </Text>
-        </View>
-      </View>
-      <Ionicons name="chevron-forward" size={moderateScale(16)} color="#ccc" />
-    </TouchableOpacity>
-  );
-
   if (loading) {
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -1249,11 +1257,20 @@ const VendorProfile = () => {
             subtitle="Get to know about us"
             onPress={() => router.push({ pathname: "/AboutUs" })}
           />
+          {/* TODO: Show Rate Us on iOS once the App Store URL is available. */}
+          {Platform.OS !== "ios" && (
+            <ProfileMenuItem
+              icon="star-outline"
+              title="Rate Us"
+              subtitle="Rate your experience on Play Store"
+              onPress={() => router.push({ pathname: "/RateUs" })}
+            />
+          )}
           <ProfileMenuItem
-            icon="star-outline"
-            title="Rate Us"
-            subtitle="Rate your experience on Play Store"
-            onPress={() => router.push({ pathname: "/RateUs" })}
+            icon="trash-outline"
+            title="Delete Account"
+            subtitle="Permanently delete your account and data"
+            onPress={handleDeleteAccountPress}
           />
         </View>
 

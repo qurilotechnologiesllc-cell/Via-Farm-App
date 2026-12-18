@@ -3,16 +3,17 @@ import React from "react";
 import { ImageBackground, StyleSheet, TouchableOpacity } from "react-native";
 interface PromoCardProps {
   image: string;
+  aspectRatio?: number;
   onPress: () => void;
 }
 
-const PromoCard: React.FC<PromoCardProps> = ({ image, onPress }) => {
+const PromoCard: React.FC<PromoCardProps> = ({ image, onPress, aspectRatio }) => {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
       <ImageBackground
         source={{ uri: image }}
-        style={styles.imageBackground}
-        imageStyle={styles.imageStyle}
+        style={aspectRatio ? { width: "100%", aspectRatio, maxHeight: 220 } : styles.imageBackground}
+        resizeMode={aspectRatio ? "cover" : "stretch"}
       />
     </TouchableOpacity>
   );
@@ -36,8 +37,5 @@ const styles = StyleSheet.create({
   imageBackground: {
     width: "100%",
     height:scale(145),
-  },
-  imageStyle: {
-    resizeMode: "stretch",
   },
 });

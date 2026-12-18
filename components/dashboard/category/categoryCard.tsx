@@ -192,16 +192,9 @@ const CategoryCard = () => {
             <Card
               name={item.name}
               image={item.image}
-              imageStyel={{
-                width: scale(110),
-                height: scale(110),
-                borderRadius: scale(12),
-              }}
-              cardStyle={{
-                backgroundColor: "rgba(108, 59, 28, 1)",
-                borderColor: "#222",
-              }}
-              stylek={{ color: "#fff", fontWeight: "600" }}
+              imageStyle={styles.categoryImage}
+              cardStyle={styles.categoryCard}
+              stylek={styles.categoryName}
             />
           </TouchableOpacity>
         )}
@@ -215,6 +208,24 @@ export default CategoryCard;
 const styles = StyleSheet.create({
   container: {
     // marginVertical: moderateScale(10),
+  },
+  categoryCard: {
+    width: moderateScale(130),
+    height: "auto",
+    marginHorizontal: moderateScale(9),
+    backgroundColor: "transparent",
+  },
+  categoryImage: {
+    width: "100%",
+    height: moderateScale(130),
+    borderRadius: moderateScale(11),
+  },
+  categoryName: {
+    fontSize: normalizeFont(12),
+    fontWeight: "600",
+    color: "#333",
+    marginTop: moderateScale(8),
+    paddingHorizontal: moderateScale(4),
   },
   heading: {
     fontSize: normalizeFont(15),

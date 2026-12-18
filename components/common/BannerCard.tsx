@@ -5,7 +5,9 @@ import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Dimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  useWindowDimensions,
   FlatList,
   Image,
   Linking,
@@ -14,52 +16,69 @@ import {
   View,
 } from "react-native";
 
-const { width } = Dimensions.get("window");
 const SCREEN_PADDING = 10;
-const ITEM_GAP = 10;
-const VISIBLE_ITEM_WIDTH = width - 2 * SCREEN_PADDING;
 
 const BASE_URL = "https://api.viafarm.in";
 const ENDPOINT =
   "/api/admin/public/manage-app/banners/placement/HomePageSlider";
 
-const BannerCard = () => {
-  const [banners, setBanners] = useState([]);
+type Banner = { id: string; imageUrl: string; link: string | null };
+
+async function fetchBanners(): Promise<Banner[]> {
+  try {
+    const token = await AsyncStorage.getItem("userToken");
+    const res = await axios.get(`${BASE_URL}${ENDPOINT}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.data.success && Array.isArray(res.data.data)) {
+      return res.data.data.map((item: Omit<Banner, "id"> & { _id: string }) => ({
+        id: item._id,
+        imageUrl: item.imageUrl,
+        link: item.link || null,
+      }));
+    }
+    console.warn("Invalid response format:", res.data);
+  } catch (err) {
+    console.log("Error fetching banners:", err instanceof Error ? err.message : err);
+  }
+  return [];
+}
+
+// Home slider artwork: 1200 × 500 px.
+const HOME_ASPECT_RATIO = 1200 / 500;
+const HOME_MAX_HEIGHT = 180;
+
+const BannerCard = ({ home = false }: { home?: boolean }) => {
+  const { width } = useWindowDimensions();
+  const marginHorizontal = home ? moderateScale(16) : SCREEN_PADDING;
+  const imageWidth = width - 2 * marginHorizontal;
+  const frame = {
+    width: imageWidth,
+    height: home ? Math.min(imageWidth / HOME_ASPECT_RATIO, HOME_MAX_HEIGHT) : scale(155),
+  };
+  const [banners, setBanners] = useState<Banner[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
-  const flatListRef = useRef(null);
+  const flatListRef = useRef<FlatList<Banner>>(null);
 
-  const fetchBanners = async () => {
-    try {
-      const token = await AsyncStorage.getItem("userToken");
-
-      const res = await axios.get(`${BASE_URL}${ENDPOINT}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (res.data.success && Array.isArray(res.data.data)) {
-        const formatted = res.data.data.map((item) => ({
-          id: item._id,
-          imageUrl: item.imageUrl,
-          link: item.link || null,
-        }));
-        setBanners(formatted);
-      } else {
-        console.warn("Invalid response format:", res.data);
-        setBanners([]);
-      }
-    } catch (err) {
-      console.log("Error fetching banners:", err.message);
-      setBanners([]);
-    } finally {
-      setLoading(false);
-    }
+  const refreshBanners = async () => {
+    setBanners(await fetchBanners());
+    setLoading(false);
   };
 
-  useRefreshSection(fetchBanners);
+  useRefreshSection(refreshBanners);
 
   useEffect(() => {
-    fetchBanners();
+    let active = true;
+    fetchBanners().then((items) => {
+      if (active) {
+        setBanners(items);
+        setLoading(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -81,17 +100,16 @@ const BannerCard = () => {
     }
   }, [banners, currentIndex]);
 
-  const onMomentumScrollEnd = (event) => {
-    const totalSnapWidth = VISIBLE_ITEM_WIDTH + ITEM_GAP * 2;
+  const onMomentumScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const index = Math.round(
-      event.nativeEvent.contentOffset.x / totalSnapWidth,
+      event.nativeEvent.contentOffset.x / width,
     );
     setCurrentIndex(index);
   };
 
   if (loading) {
     return (
-      <View style={styles.loaderContainer}>
+      <View style={[styles.loaderContainer, home ? [frame, styles.homeLoader] : undefined]}>
         <ActivityIndicator size="large" color="#007AFF" />
       </View>
     );
@@ -99,11 +117,11 @@ const BannerCard = () => {
 
   if (banners.length === 0) {
     return (
-      <View style={styles.loaderContainer}>
+      <View style={[styles.loaderContainer, home ? [frame, styles.homeLoader] : undefined]}>
         <Image
           source={require("../../assets/via-farm-img/banner.png")}
           style={{ width: "100%", height: "100%" }}
-          resizeMode="stretch"
+          resizeMode={home ? "cover" : "stretch"}
         />
       </View>
     );
@@ -118,19 +136,14 @@ const BannerCard = () => {
         horizontal
         showsHorizontalScrollIndicator={false}
         pagingEnabled
-        snapToInterval={VISIBLE_ITEM_WIDTH + ITEM_GAP * 2}
+        key={frame.width}
+        initialScrollIndex={Math.min(currentIndex, banners.length - 1)}
+        getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
         decelerationRate="fast"
         onMomentumScrollEnd={onMomentumScrollEnd}
-        renderItem={({ item, index }) => (
+        renderItem={({ item }) => (
           <TouchableOpacity
-            style={[
-              styles.container,
-              {
-                marginLeft: index === 0 ? SCREEN_PADDING : ITEM_GAP,
-                marginRight: ITEM_GAP,
-                paddingRight: index === banners.length - 1 ? 0 : 0,
-              },
-            ]}
+            style={[styles.container, frame, { marginHorizontal }]}
             activeOpacity={0.9}
             onPress={() => {
               if (item.link)
@@ -141,7 +154,7 @@ const BannerCard = () => {
           >
             <Image
               source={{ uri: item.imageUrl }}
-              style={styles.bannerImage}
+              style={frame}
               resizeMode="cover"
             />
           </TouchableOpacity>
@@ -159,14 +172,17 @@ const styles = StyleSheet.create({
     marginVertical: moderateScale(3),
     marginTop: moderateScale(10),
   },
+  homeLoader: {
+    borderRadius: moderateScale(15),
+    overflow: "hidden",
+  },
   loaderContainer: {
+    alignSelf: "center",
     height: scale(180),
     justifyContent: "center",
     alignItems: "center",
   },
   container: {
-    width: VISIBLE_ITEM_WIDTH,
-    height: scale(155),
     borderRadius: moderateScale(15),
     overflow: "hidden",
     shadowColor: "#000",
@@ -174,10 +190,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     marginBottom: moderateScale(12),
-  },
-  bannerImage: {
-    width: "100%",
-    height: "100%",
-    borderRadius: moderateScale(15),
   },
 });

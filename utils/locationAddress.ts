@@ -132,3 +132,6 @@ export const createLocationPayload = (
 
   return payload;
 };
+
+export const formatAddressField = (field: string) =>
+  field.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (char) => char.toUpperCase());

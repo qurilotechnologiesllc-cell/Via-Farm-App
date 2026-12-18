@@ -1,4 +1,6 @@
 // app/screens/LoginScreen.jsx
+import { getAuthErrorInfo } from "@/utility/authApiError";
+import { saveToken } from "@/utility/Storage";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useContext, useState } from "react";
@@ -17,7 +19,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getAuthErrorInfo } from "@/utility/authApiError";
 import { AuthContext } from "../context/AuthContext";
 import {
   isIOS,
@@ -26,12 +27,11 @@ import {
   scale,
   verticalScale,
 } from "../Responsive";
-import { saveToken } from "@/utility/Storage";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [mobile, setMobile] = useState("7777777777");
-  const [password, setPassword] = useState("12345678");
+  const [mobile, setMobile] = useState("");
+  const [password, setPassword] = useState("");
   const { login } = useContext(AuthContext);
 
   const handleLogin = async () => {
@@ -66,7 +66,10 @@ export default function LoginScreen() {
         Alert.alert("Error", response?.message || "Invalid credentials");
       }
     } catch (err) {
-      const info = getAuthErrorInfo(err, "Something went wrong, try again later");
+      const info = getAuthErrorInfo(
+        err,
+        "Something went wrong, try again later",
+      );
       Alert.alert("Error", info.message);
     }
   };

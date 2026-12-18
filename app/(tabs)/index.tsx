@@ -18,10 +18,10 @@ const Home = () => {
   const { register, refreshing, onRefresh } = useScreenRefresh();
   return (
     <View style={styles.container}>
-      <Navbar autoOpenLocationModal />
+      <Navbar autoOpenLocationModal fitContent />
       <ScreenRefreshContext.Provider value={register}>
         <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-          <Banner/>
+          <Banner home />
           <Category/>
           <FressPopular/>
           <BannerGet/>

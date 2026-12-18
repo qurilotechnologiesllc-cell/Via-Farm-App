@@ -128,8 +128,7 @@ const ExploreNow = () => {
   return (
     <PromoCard
       image={banner.imageUrl || ""}
-      title={banner.title || "Special Offer"}
-      buttonText="Get Now"
+      aspectRatio={2}
       onPress={handlePress}
     />
   );

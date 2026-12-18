@@ -1,6 +1,7 @@
 import { AuthContext } from "@/app/context/AuthContext";
 import {
   createLocationPayload,
+  formatAddressField,
   normalizeReverseGeocodeAddress,
 } from "@/utils/locationAddress";
 import LocationPickerFields from "@/components/common/LocationPickerFields";
@@ -18,6 +19,7 @@ import {
   Dimensions,
   FlatList,
   Image,
+  KeyboardAvoidingView,
   Modal,
   PanResponder,
   PixelRatio,
@@ -50,7 +52,7 @@ const normalizeFont = (size) => {
 const { width } = Dimensions.get("window");
 const API_BASE_URL = "https://api.viafarm.in";
 
-export default function HeaderDesign({ autoOpenLocationModal = false }) {
+export default function HeaderDesign({ autoOpenLocationModal = false, fitContent = false }) {
   const [searchText, setSearchText] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showFilterPopup, setShowFilterPopup] = useState(false);
@@ -60,6 +62,21 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
   const [loading, setLoading] = useState(false);
 
   const slideAnim = useState(new Animated.Value(width))[0];
+  const addressScroll = useRef<ScrollView>(null);
+  const addressInputFocused = useRef(false);
+  const revealAddressFields = () => {
+    if (addressInputFocused.current) {
+      addressScroll.current?.scrollToEnd({ animated: false });
+    }
+  };
+  const focusAddressInput = () => {
+    addressInputFocused.current = true;
+    revealAddressFields();
+  };
+  const blurAddressInput = () => {
+    addressInputFocused.current = false;
+  };
+
   const slideUpAnim = useState(new Animated.Value(SCREEN_HEIGHT))[0];
   const router = useRouter();
 
@@ -543,7 +560,7 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
       if (missing.length > 0) {
         Alert.alert(
           "Error",
-          `Please fill all required fields: ${missing.join(", ")}`,
+          `Please fill all required fields: ${missing.map(formatAddressField).join(", ")}`,
         );
         return;
       }
@@ -651,7 +668,10 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      edges={fitContent ? ["top", "left", "right"] : undefined}
+      style={[styles.container, fitContent && { height: "auto" }]}
+    >
       <StatusBar backgroundColor="#fff" barStyle="dark-content" />
       <View style={styles.headerWrapper}>
         <View style={styles.header}>
@@ -1167,7 +1187,7 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
         animationType="none"
         onRequestClose={closeAddressModal}
       >
-        <View style={styles.addressModalOverlay}>
+        <KeyboardAvoidingView behavior="padding" style={styles.addressModalOverlay}>
           <TouchableOpacity
             style={styles.addressOverlayTouchable}
             onPress={closeAddressModal}
@@ -1195,7 +1215,10 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
             </View>
 
             <ScrollView
-              style={styles.addressScrollView}
+              ref={addressScroll}
+              onLayout={revealAddressFields}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.addressScrollView}
               showsVerticalScrollIndicator={false}
               scrollEnabled={true}
               nestedScrollEnabled={true}
@@ -1260,6 +1283,8 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
 
                 <TextInput
                   style={styles.addressTextInput}
+                  onFocus={focusAddressInput}
+                  onBlur={blurAddressInput}
                   placeholder="House Number / Block / Street *"
                   value={formData.houseNumber}
                   onChangeText={(value) =>
@@ -1272,6 +1297,8 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
 
                 <TextInput
                   style={styles.addressTextInput}
+                  onFocus={focusAddressInput}
+                  onBlur={blurAddressInput}
                   placeholder="Locality / Town *"
                   value={formData.locality}
                   onChangeText={(value) =>
@@ -1322,7 +1349,7 @@ export default function HeaderDesign({ autoOpenLocationModal = false }) {
               </TouchableOpacity>
             </View>
           </Animated.View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -1698,16 +1725,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   addressModalContent: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
     borderWidth: 2,
     borderColor: "rgba(255, 202, 40, 1)",
-    right: 0,
     backgroundColor: "#fff",
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
-    maxHeight: SCREEN_HEIGHT * 0.9,
+    maxHeight: "90%",
     elevation: 20,
     shadowColor: "#000",
     shadowOffset: {
